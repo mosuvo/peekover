@@ -1,6 +1,11 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · HUMAN RULING: the 0.1.2 watch CHANGELOG line; the file:// script stays out of CI.** CHANGELOG
+  `## 0.1.2 - Unreleased` / Fixed: "On the app page in Chromium-based browsers, watching no longer stops when a file is
+  deleted and written again a moment later, as some editors and tools do when saving." (ledger row 657). Not in CI
+  now: `pnpm build && pnpm exec tsx scripts/watch-atomic-content.ts` runs on Windows before each tag (GO-LIVE 5.0);
+  "CI: run the file:// watch script" is queued for M14. The sidebar (B4) proceeds as approved.
 - **2026-11-18 · 0.1.2: WATCH ACROSS SAVE STYLES, measured on disk; one fix (the observer's readability check).**
   Post-launch feedback (2026-11-18): an atomic save on Linux left "the open handle" reading old text; it suggested a
   rename-over regression test. Diagnosed first, red-first.

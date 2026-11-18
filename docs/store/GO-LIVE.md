@@ -211,6 +211,11 @@ Pages works on public repositories only on this plan, so this comes after step 2
 
 ## 5 · The release (v0.1.0)
 
+- [ ] **5.0 Before tagging any release (from 0.1.2): the `file://` watch check, on Windows.** The browser suite cannot
+  load the extension, so CI does not run this (`docs/ai/decisions.md`, "0.1.2: WATCH ACROSS SAVE STYLES").
+  - **Do:** on the commit you will tag, on Windows: `pnpm build && pnpm exec tsx scripts/watch-atomic-content.ts`
+  - **Check:** every line says `PASS` and the last line is `all cells passed` (exit 0).
+  - **If it fails:** do not tag; an agent task.
 - [ ] **5.1 Tag the release commit and push the tag.**
   - **Do:** on an up-to-date `main` whose CI is green (step 0.3):
 

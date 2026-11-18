@@ -17,10 +17,9 @@ place, renamed over, delete-create at once and after 300 ms / 1.5 s, same size a
 `scripts/watch-atomic-content.ts` (the `file://` tab, built extension, Chromium). One defect, fixed red-first: the
 Chromium observer path stopped watching when a delete-create left the file absent at the `disappeared` record.
 Measured on Windows and on Linux in the Playwright Docker image, **not yet in CI** (it runs on the next push).
-**Waiting on the human:** (1) the CHANGELOG line, proposed for 0.1.2 "Fixed", not yet in CHANGELOG.md (each line
-needs a ledger row, and the 0.1.2 wording is one approval): "On the app page in Chromium-based browsers, watching no
-longer stops when a file is deleted and written again a moment later."; (2) whether CI should run
-`scripts/watch-atomic-content.ts` (it needs `pnpm build` before it, so the job order in `ci.yml` would change).
+**Ruled 2026-11-18 (the human):** the CHANGELOG line is in, under `## 0.1.2 - Unreleased` / Fixed, in the human's
+wording (ledger row 657); the script is NOT in CI now: it runs by hand on Windows before tagging (GO-LIVE 5.0), and
+"CI: run the file:// watch script" is queued for M14 (§ Carried items).
 
 **0.1.2 PHASE B, 2026-11-16 (Phase A approved; `decisions.md`, "0.1.2 PHASE A APPROVED").** Committed on `main`, not
 pushed: B1 actions on Node 24 (`c97bb85`), B2 the two flakes (`2264259`), B3 the setup guide with `options_ui`
@@ -168,6 +167,9 @@ measurement-driven or explicitly deferred.*
   "M13 TASK 5.9 (measurement)"). *Home:* a fix task once ruled, with an A-B-A against `618d37b`.
 
 #### POST-RELEASE (after M13) — FIRST ON THE LIST
+- **M14: CI: run the file:// watch script** (the human, 2026-11-18). `scripts/watch-atomic-content.ts` needs the built
+  extension, so the CI job would build before it runs (a `ci.yml` step-order change, pinned by `tests/ciConfig.test.ts`).
+  Until then it runs by hand on Windows before each tag (GO-LIVE 5.0).
 - **M14: Chrome Web Store uploads automated — committed 2026-11-13; sign-in PROVEN; first upload DONE at 0.1.1
   (2026-11-14, Release run 43596256620, `PENDING_REVIEW`; the repository-ID condition tested).**
   (`decisions.md`, "CHROME UPLOADS AUTOMATED" and "CHROME UPLOADS: SIGN-IN PROVEN"; GO-LIVE section 10.) `release.yml`

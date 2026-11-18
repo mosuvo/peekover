@@ -3,6 +3,12 @@
 All notable changes to Peekover are recorded in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.1.2 - Unreleased
+
+### Fixed
+
+- On the app page in Chromium-based browsers, watching no longer stops when a file is deleted and written again a moment later, as some editors and tools do when saving.
+
 ## 0.1.1 - 2026-11-14
 
 ### Changed
