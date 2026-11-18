@@ -11,6 +11,14 @@
 
 ## Now (start here)
 
+**0.1.2 B4: THE COLLAPSIBLE SIDEBAR, 2026-11-18 (`decisions.md`, "0.1.2 B4").** Committed on `main`, not pushed.
+**Waiting on the human:** (1) the CHANGELOG line for the sidebar, proposed for 0.1.2 "Added": "On the app page, in a
+window wider than 1189 px, a button on the edge of the file sidebar hides it and shows it again; Peekover remembers
+your choice."; (2) the site redeploy for the privacy page's reworded settings line (GO-LIVE 3.2); (3) the hand check
+of the built 0.1.2 (the plan's step 4). Then version 0.1.2 and the release.
+**Also 2026-11-18:** the tester's mixed save sequences (a swap, then an in-place edit) are green on every route
+(`c203ee2`; `decisions.md`, "0.1.2: WATCH, MIXED SAVE SEQUENCES").
+
 **0.1.2: WATCH ACROSS SAVE STYLES, 2026-11-18 (post-launch feedback; `decisions.md`, "0.1.2: WATCH ACROSS SAVE
 STYLES").** Committed on `main`, not pushed. `tests/browser/watchAtomicSave.browser.test.ts` (a real disk folder; in
 place, renamed over, delete-create at once and after 300 ms / 1.5 s, same size and mtime second; both engines) and

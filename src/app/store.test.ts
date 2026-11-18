@@ -44,6 +44,7 @@ function lines(over: {
   captureFlag?: boolean | null;
   diagrams?: { count: number; bytes: number };
   guideShown?: boolean;
+  sidebarHidden?: boolean | null;
 }): string[] {
   const folders = over.folders ?? [];
   const recents = over.recents ?? [];
@@ -53,6 +54,7 @@ function lines(over: {
   const captureFlag = over.captureFlag ?? null;
   const diagrams = over.diagrams ?? { count: 0, bytes: 0 };
   const guideShown = over.guideShown ?? false;
+  const sidebarHidden = over.sidebarHidden ?? null;
   const total =
     folders.length +
     recents.length +
@@ -61,8 +63,9 @@ function lines(over: {
     snapshots.count +
     (captureFlag !== null ? 1 : 0) +
     diagrams.count +
-    (guideShown ? 1 : 0);
-  return buildStoredLines({ folders, recents, pins, settings, snapshots, captureFlag, diagrams, guideShown, total });
+    (guideShown ? 1 : 0) +
+    (sidebarHidden !== null ? 1 : 0);
+  return buildStoredLines({ folders, recents, pins, settings, snapshots, captureFlag, diagrams, guideShown, sidebarHidden, total });
 }
 
 // Task 1.1 — the SCHEMA shape at the bumped DB_VERSION. Pure constant assertions (no engine):
@@ -325,5 +328,30 @@ describe('buildStoredLines — the setup guide mark (013 task 6.2a)', () => {
     expect(out).toHaveLength(3);
     expect(out[1]).toContain('Diagrams cached: 1 rendered');
     expect(out[2]).toBe(GUIDE_LINE);
+  });
+});
+
+// ── The file sidebar's stored state (0.1.2 B4; D5) ──────────────────────────────────────────────
+//
+// A stored row (the settings store, key `sidebar`), written only when the person presses the toggle, so the panel names
+// it with its value. Wording approved by the human (D5, 2026-11-16).
+describe('buildStoredLines — the file sidebar (0.1.2 B4)', () => {
+  it('states the stored value, in the approved words', () => {
+    expect(lines({ sidebarHidden: true })).toEqual(['The file sidebar is hidden — a stored preference on this device.']);
+    expect(lines({ sidebarHidden: false })).toEqual(['The file sidebar is shown — a stored preference on this device.']);
+  });
+
+  it('says nothing of the sidebar when no row is stored (never toggled, or wiped)', () => {
+    const out = lines({ sidebarHidden: null }).join(' ');
+    expect(out).not.toMatch(/sidebar/i);
+    expect(out).toMatch(NOTHING);
+  });
+
+  it('places the sidebar line last, below the guide line', () => {
+    const out = lines({ guideShown: true, sidebarHidden: true });
+    expect(out).toEqual([
+      'The setup guide was shown — remembered so it opens only once.',
+      'The file sidebar is hidden — a stored preference on this device.',
+    ]);
   });
 });

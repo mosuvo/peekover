@@ -25,7 +25,7 @@ Peekover keeps what it stores in the browser's storage for the extension (Indexe
 None of it is uploaded.
 - Folders you open: their names, and in Chrome and Edge the browser's access to the folder, so you can reopen it in one click. Not the files in them.
 - Files you opened recently and items you pinned: their path and name.
-- Your settings, once you change one: the theme, the contents panel's state and width, the code theme, the last export format, and whether snapshots are on.
+- Your settings, once you change one: the theme, the contents panel's state and width, the code theme, the last export format, whether snapshots are on, and whether the file sidebar is hidden.
 - Snapshots: while you watch a document from a folder on the app page, Peekover keeps earlier versions of its text so that you can compare them.
 - Only snapshots and diagram drawings keep content from your files.
 - It keeps a limited number and removes older ones by itself, and you can turn snapshots off.

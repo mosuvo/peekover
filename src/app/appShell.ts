@@ -119,7 +119,13 @@ import {
   setCaptureEnabled as defaultSetCaptureEnabled,
   getSnapshotNoticeDismissed as defaultGetSnapshotNoticeDismissed,
   setSnapshotNoticeDismissed as defaultSetSnapshotNoticeDismissed,
+  getSidebarHidden as defaultGetSidebarHidden,
+  setSidebarHidden as defaultSetSidebarHidden,
 } from './store';
+import { createSidebarToggle, sidebarToggleCss } from './sidebarToggle';
+import { captureReadingAnchor, restoreReadingAnchor } from '../render/readingAnchor';
+import { buildTocModel } from '../render/tocModel';
+import { resolveScrollContainer } from '../render/scrollContainer';
 import { getCaptureFlag, setCaptureFlag } from './captureFlag';
 import { createTreeView, type TreeViewController } from './treeView';
 import { detectorForFile } from '../watch/detectorForFile';
@@ -364,6 +370,10 @@ export interface AppStore {
   /** 013 task 4.5 (D-8): the one-time snapshot notice's dismissal — its own settings-store row. */
   getSnapshotNoticeDismissed?(): Promise<boolean>;
   setSnapshotNoticeDismissed?(): Promise<void>;
+  /** 0.1.2 B4: the file sidebar's folded state — its own settings-store row, written only on a press. Optional like
+   *  the others: absent → the sidebar starts shown and a press is not remembered. */
+  getSidebarHidden?(): Promise<boolean>;
+  setSidebarHidden?(hidden: boolean): Promise<void>;
 }
 
 /** Injectable dependencies (defaults are the real picker seam, re-grant, and store). */
@@ -656,6 +666,7 @@ ${statusLineCss(SHELL_CLASS)}
   .${SHELL_CLASS}[data-folder][data-files="open"] .${SHELL_CLASS}__body::before{content:""; position:absolute; inset:0; z-index:8;
     background:color-mix(in srgb,var(--logo-ink) 45%,transparent)}
 }
+${sidebarToggleCss(SHELL_CLASS, FILES_OVERLAY_MAX)}
 
 .${SHELL_CLASS}__empty{
   width:min(440px,100%); display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:0 22px 22px;
@@ -798,6 +809,8 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     setCaptureEnabled: defaultSetCaptureEnabled,
     getSnapshotNoticeDismissed: defaultGetSnapshotNoticeDismissed,
     setSnapshotNoticeDismissed: defaultSetSnapshotNoticeDismissed,
+    getSidebarHidden: defaultGetSidebarHidden,
+    setSidebarHidden: defaultSetSidebarHidden,
   };
 
   // --- shell scaffolding ---------------------------------------------------
@@ -897,6 +910,18 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   const foldersContent = doc.createElement('div');
   foldersContent.className = `${SHELL_CLASS}__folders-content`;
   folders.append(foldersContent);
+
+  // 0.1.2 B4: the sidebar fold (`sidebarToggle.ts`). A press keeps the reading place and stores the new state; the
+  // stored state is applied once it loads (below) and cleared by Wipe (`wipeAllData`).
+  const sidebarToggle = createSidebarToggle(doc, {
+    shell,
+    shellClass: SHELL_CLASS,
+    sidebar: folders,
+    onPress: (collapsed) => {
+      keepReadingPlace(() => sidebarToggle.set(collapsed));
+      void tryStore(() => store.setSidebarHidden?.(collapsed) ?? Promise.resolve());
+    },
+  });
 
   // 013 task 5.5 (HUMAN RULING 2026-11-05, "Mock + uniform"): with no folder open there is no pane — the start card
   // ("Open a folder to begin", the grant line, "Open a folder", the reopen hub) is painted here, in the body.
@@ -1099,7 +1124,9 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     if (!overlayQuery.matches) closeFiles(false);
   });
 
-  body.append(folders, start, readerPane.element);
+  // The toggle is fixed (it sits on the divider whatever scrolls), so its place in the tree only sets the tab order:
+  // after the sidebar and the reader, before the status line, which stays the shell's last child.
+  body.append(sidebarToggle.rail, folders, start, readerPane.element, sidebarToggle.button);
   shell.append(buildStyle(doc), header, toolbar.notices, body, statusLine.element);
   container.replaceChildren(shell);
   statusLine.watch(body);
@@ -1234,6 +1261,7 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     // is the compile error that makes forgetting it impossible. Nothing cached → no diagram line.
     diagrams: { count: 0, bytes: 0 },
     guideShown: false, // no guide mark → no guide line (013 task 6.2a)
+    sidebarHidden: null,
     total: 0,
     lines: ['Nothing stored — Peekover is holding no folders, recents, or pins on this device.'],
   };
@@ -1326,6 +1354,8 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     // snapshot notice speaks again, as it would to a new user (D-8; D-12).
     snapshotNoticeDismissed = false;
     toolbar.refreshNotices();
+    // The wipe cleared the sidebar row too: back to shown (0.1.2 B4).
+    keepReadingPlace(() => sidebarToggle.set(false));
     await refreshPersisted(); // the reopen hub empties
     if (storageOpen) await renderStorage(); // the panel repaints to "Nothing stored"
   }
@@ -1612,6 +1642,21 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   /** The reader pane's mount host, or null while a designed state is showing. */
   const readerHost = (): HTMLElement | null =>
     readerPane.element.querySelector<HTMLElement>('.peekover-app__reader__host');
+
+  /** Run a change that resizes the reading column (the sidebar fold), keeping the reader at the same place: the
+   *  heading it was reading sits at the same height after (`readingAnchor.ts`, as the diff view does). */
+  function keepReadingPlace(change: () => void): void {
+    const host = readerHost();
+    const root = host?.shadowRoot?.querySelector<HTMLElement>('.peekover-reader');
+    if (!host || !root) {
+      change();
+      return;
+    }
+    const scroller = resolveScrollContainer(host, true);
+    const anchor = captureReadingAnchor(scroller, buildTocModel(root));
+    change();
+    restoreReadingAnchor(scroller, buildTocModel(root), anchor);
+  }
 
   /**
    * END ANY OPEN EDIT SESSION (task 5.3, route 2(ii)) — called where the folder is revoked, closed
@@ -2397,6 +2442,14 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
       () => setCaptureFlag(true),
     )
     .then(() => toolbar.refreshNotices());
+
+  // 0.1.2 B4: apply the stored sidebar state. Best-effort: an absent reader or a failed read leaves it shown.
+  void Promise.resolve(store.getSidebarHidden?.()).then(
+    (hidden) => {
+      if (hidden === true) keepReadingPlace(() => sidebarToggle.set(true));
+    },
+    () => undefined,
+  );
 
   // Initial paint: the idle affordance (plain line + live CTA) — never a blank page. The
   // reopen hub fills in once the async load resolves (refresh repaints idle when still idle).

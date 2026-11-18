@@ -1,6 +1,29 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · 0.1.2 B4: THE COLLAPSIBLE SIDEBAR, as approved (the toggle prototype approved by the human
+  2026-11-18: "continue with the sidebar as approved").**
+  - **What:** `src/app/sidebarToggle.ts` (the button, the chevron drawn by DOM calls, the 20 px rail, the CSS) wired in
+    `appShell.ts`. Above FILES_OVERLAY_MAX with a folder open: a 32 px round button centred on the divider and in the
+    viewport, fixed; "Hide files" / "Show files" (`aria-label` and `title`), `aria-expanded`, `aria-controls` the
+    sidebar; focus stays on it. Folded: the sidebar hides and the button sits on the rail's edge. The sidebar's
+    scrolling moved into `__folders-content`, ending 17 px before the divider, so the button never covers its
+    scrollbar (the plan's one trade-off). Tokens only: edge `--muted`, hover `--hl` with `--logo-ink`, focus a 2 px
+    `--ink` ring 3 px out. Hidden at FILES_OVERLAY_MAX and below (the drawer unchanged; the stored state ignored, not
+    reset) and in print.
+  - **State:** a fifth settings-store row, `SIDEBAR_SETTINGS_ID` (`getSidebarHidden` / `setSidebarHidden`), written only
+    on a press; `StoredSummary.sidebarHidden` with the D5 lines; Wipe clears it and the shell opens the sidebar again.
+    The content script never reads it. PRIVACY row 357 reworded as approved (PRIVACY.md and the site's privacy page:
+    the site needs a redeploy, GO-LIVE 3.2); PERMISSIONS.md's IndexedDB row names it.
+  - **Reading place:** a fold or unfold runs inside `keepReadingPlace` (`readingAnchor.ts`, as the diff view does).
+    Found while testing: native scroll anchoring (`overflow-anchor`) already holds the heading in both engines, so the
+    test turns it off to see the product's restore. Ablations: without the restore the heading moves 86.7 px (red);
+    without the 17 px strip the scroll box ends at 227 px, past the button's 212.5 (red).
+  - **Test fixes, not product:** contrast read the button hovered (an earlier test's pointer); now the pointer moves
+    off, and hover is its own arm (boundary = the edge or the highlighter face, at least 3:1; at rest the edge alone).
+    Measured: chevron and boundary at least 3:1 in both themes, open and folded, at rest and hovered.
+  - **Bytes:** content script unchanged, md5 `3b50e8b3` (Cr) / `bd8101e2` (Fx); `.output` +3,573 B (Cr) by `du -sb`.
+  - **CHANGELOG:** a line is proposed for approval, not added (the 0.1.2 wording is the human's).
 - **2026-11-18 · 0.1.2: WATCH, MIXED SAVE SEQUENCES (the tester's case): green, no fix.** A swap, then an in-place edit of
   the REPLACEMENT file, proves the watch reattached: delete-create at once / absent 300 ms / absent 1.5 s, then in-place;
   rename, then in-place. `watchAtomicSave.browser.test.ts` (both engines) and `scripts/watch-atomic-content.ts` (the

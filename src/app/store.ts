@@ -389,6 +389,33 @@ export async function claimGuideShown(): Promise<boolean> {
   }
 }
 
+// --- the file sidebar's folded state (0.1.2 B4; D5) -------------------------------------------------
+//
+// Whether the app page's file sidebar is folded to its rail. A FIFTH row of the settings store, by its own record type
+// like the capture and guide rows, so the `Settings` shape the content script reads is untouched (the content script
+// never reads this). Written only when the person presses the toggle; a missing row reads as "shown" (the default).
+// Cleared by `wipeAll()` with the store (back to shown); `eraseSnapshots()` does not touch it. Stored data names it.
+
+/** The sidebar row's key in the settings store. */
+export const SIDEBAR_SETTINGS_ID = 'sidebar';
+
+interface SidebarRecord {
+  id: typeof SIDEBAR_SETTINGS_ID;
+  hidden: boolean;
+}
+
+/** Is the file sidebar folded? `false` when no row exists (never toggled, or wiped). */
+export async function getSidebarHidden(): Promise<boolean> {
+  const row = await get<SidebarRecord>(await db(), STORES.settings, SIDEBAR_SETTINGS_ID);
+  return row?.hidden === true;
+}
+
+/** Remember the sidebar's state. Called only from the toggle's press. Resolves once the write commits. */
+export async function setSidebarHidden(hidden: boolean): Promise<void> {
+  const row: SidebarRecord = { id: SIDEBAR_SETTINGS_ID, hidden };
+  return put(await db(), STORES.settings, row);
+}
+
 // --- trust controls (task 2.2) -----------------------------------------------
 //
 // Storage ships WITH the way to see and erase it — the first thing that stores anything
@@ -532,6 +559,9 @@ export interface StoredSummary {
   /** Whether the setup guide's "shown" mark is stored (013 task 6.2a). REQUIRED like the fields
    *  above, so a summary literal cannot forget it. `true` ⇒ counted in `total`, and a line names it. */
   guideShown: boolean;
+  /** The file sidebar's stored state (0.1.2 B4), or `null` when no row exists (never toggled: shown, nothing stored).
+   *  REQUIRED like the fields above. `boolean` ⇒ counted in `total`, and a line states the value. */
+  sidebarHidden: boolean | null;
   total: number;
   /** Plain-language, trust-facing description — one line per non-empty record class. */
   lines: string[];
@@ -567,9 +597,10 @@ export function buildStoredLines(input: {
   captureFlag: boolean | null;
   diagrams: { count: number; bytes: number };
   guideShown: boolean;
+  sidebarHidden: boolean | null;
   total: number;
 }): string[] {
-  const { folders, recents, pins, settings, snapshots, captureFlag, diagrams, guideShown, total } = input;
+  const { folders, recents, pins, settings, snapshots, captureFlag, diagrams, guideShown, sidebarHidden, total } = input;
   const lines: string[] = [];
   if (folders.length) {
     const remembered = folders.filter((f) => f.persisted).length;
@@ -624,6 +655,14 @@ export function buildStoredLines(input: {
     // 013 task 6.2a — wording approved by the human (2026-11-06).
     lines.push('The setup guide was shown — remembered so it opens only once.');
   }
+  if (sidebarHidden !== null) {
+    // 0.1.2 B4 — wording approved by the human (D5, 2026-11-16).
+    lines.push(
+      sidebarHidden
+        ? 'The file sidebar is hidden — a stored preference on this device.'
+        : 'The file sidebar is shown — a stored preference on this device.',
+    );
+  }
   if (total === 0) {
     // Kept verbatim (folders/recents/pins) to stay identical to the shell's designed
     // EMPTY_SUMMARY literal — when total is 0 there are no settings either, so the
@@ -653,7 +692,7 @@ export async function describeStored(): Promise<StoredSummary> {
   // bounded stores — no cursor needed" (idbCore.ts:116-119) and this function materialises whole
   // stores, so an inline SVG would make EVERY trust-panel open deserialise EVERY cached diagram.
   // The meta row carries `bytes`, which is all the panel needs to speak the size honestly.
-  const [folderRows, recents, pins, settingsRow, captureRow, guideRow, snapshotMetaRows, diagramMetaRows] =
+  const [folderRows, recents, pins, settingsRow, captureRow, guideRow, sidebarRow, snapshotMetaRows, diagramMetaRows] =
     await Promise.all([
       getAll<FolderRecord>(conn, STORES.folders),
       getAll<RecentRecord>(conn, STORES.recents),
@@ -661,6 +700,7 @@ export async function describeStored(): Promise<StoredSummary> {
       get<SettingsRecord>(conn, STORES.settings, SETTINGS_ID),
       get<CaptureRecord>(conn, STORES.settings, CAPTURE_SETTINGS_ID),
       get<GuideRecord>(conn, STORES.settings, GUIDE_SETTINGS_ID),
+      get<SidebarRecord>(conn, STORES.settings, SIDEBAR_SETTINGS_ID),
       getAll<{ docId: string; entries: { id: string; ts: number; bytes: number }[] }>(
         conn,
         STORES.snapshotMeta,
@@ -709,6 +749,7 @@ export async function describeStored(): Promise<StoredSummary> {
   };
 
   const guideShown = guideRow !== undefined;
+  const sidebarHidden: boolean | null = sidebarRow ? sidebarRow.hidden === true : null;
 
   const total =
     folders.length +
@@ -718,7 +759,8 @@ export async function describeStored(): Promise<StoredSummary> {
     snapshots.count +
     (captureFlag !== null ? 1 : 0) +
     diagrams.count +
-    (guideShown ? 1 : 0);
+    (guideShown ? 1 : 0) +
+    (sidebarHidden !== null ? 1 : 0);
   const lines = buildStoredLines({
     folders,
     recents,
@@ -728,8 +770,9 @@ export async function describeStored(): Promise<StoredSummary> {
     captureFlag,
     diagrams,
     guideShown,
+    sidebarHidden,
     total,
   });
 
-  return { folders, recents, pins, settings, snapshots, captureFlag, diagrams, guideShown, total, lines };
+  return { folders, recents, pins, settings, snapshots, captureFlag, diagrams, guideShown, sidebarHidden, total, lines };
 }

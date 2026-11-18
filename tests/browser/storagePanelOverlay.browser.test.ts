@@ -248,6 +248,7 @@ describe('013 task 5.4 — the header panels: card, header row, buttons, rows (l
         captureFlag: null,
         diagrams: { count: 1, bytes: 512 },
         guideShown: false,
+        sidebarHidden: null,
         total: 4,
         lines: ['1 folder remembered (name only).', '2 snapshots of 1 document (2.0 KB).'],
       }),

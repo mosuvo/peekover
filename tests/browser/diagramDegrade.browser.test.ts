@@ -594,6 +594,7 @@ function healthyFakeStore(): AppStore {
       captureFlag: null,
       diagrams: { count: 0, bytes: 0 },
       guideShown: false,
+      sidebarHidden: null,
       total: 0,
       lines: ['Nothing stored — Peekover is holding no folders, recents, or pins on this device.'],
     }),
