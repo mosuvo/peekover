@@ -1,6 +1,26 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · 0.1.2 HAND CHECK PASSED (the human, the built 0.1.2); version 0.1.2; AMO texts drafted.**
+  - **Hand check, PASSED:** Chrome: the sidebar folds and unfolds, the reading place is kept, the fold survives a reload
+    and a reopen from Recent, Wipe opens it, the drawer below 1189 px; the setup guide; Open the sample; watch through a
+    delete-and-rename save and a later edit. Firefox: the guide, Open the Add-ons Manager, the guide in the Options tab
+    (the item automation could not reach, B3), the sidebar. Brave: the sidebar with the Snapshot line. Cited in ledger
+    rows 657–661.
+  - **CHANGELOG (HUMAN COPY APPROVAL 2026-11-18):** the Try it line reads "…has a "Try it" section with a button that
+    opens…" (the button's own label is "Open the sample"); row 659. The heading stays "Unreleased" until release day.
+  - **Version:** `package.json` 0.1.2, `tests/manifest.test.ts` red first (expected '0.1.1' to be '0.1.2'), then green
+    after the bump and a rebuild of both engines (the built-manifest check reads `.output`).
+  - **The 1,809 / 1,808 unit count:** no test was removed. `pnpm test` runs `unit` + `unit-perf`
+    (`src/render/pipeline.perf.test.ts`, 1 test): 1,809; `vitest run --project unit` alone: 1,808 (both measured
+    2026-11-18, 96 / 95 files). No `it(` / `test(` line is deleted in any `*.test.ts` from `29ae2d6~1` to HEAD (15
+    added). The 1,808 was the `unit` project counted alone; nothing to restore.
+  - **AMO 0.1.2 texts, drafted (GO-LIVE, Later releases):** Firefox-relevant version notes (the Chromium-only watch fix
+    left out) and reviewer notes naming the `options_ui` key (not a permission), the build steps, hash placeholders for
+    the release's SHA256SUMS. addons-linter 10.15.0 on the local 0.1.2 Firefox zip: 0 errors, 0 notices, 17 warnings
+    (4 DANGEROUS_EVAL, 13 UNSAFE_VAR_ASSIGNMENT), per file the same as the 0.1.1 reviewer note. Waiting: the human's
+    approval of both texts.
+
 - **2026-11-18 · HUMAN RULING: the 0.1.2 CHANGELOG uses the approved 2026-11-16 draft; the site waits for both stores.**
   CHANGELOG `## 0.1.2 - Unreleased` gains the full Added / Changed draft from Phase B, word for word (the sidebar, Try it,
   the Firefox Add-ons Manager button; the full-page guide), ledger rows 658–661; the later sidebar proposal is dropped.

@@ -14,8 +14,11 @@
 **0.1.2 B4: THE COLLAPSIBLE SIDEBAR, 2026-11-18 (`decisions.md`, "0.1.2 B4").** Committed on `main`, not pushed.
 **Ruled 2026-11-18 (the human):** the CHANGELOG takes the 2026-11-16 approved draft (Added ×3, Changed ×1; ledger rows
 658–661), not the later sidebar proposal. The site is NOT redeployed until 0.1.2 is live in both stores (GO-LIVE 8.6),
-because the reworded privacy line names a setting 0.1.1 lacks. **Waiting on the human:** the hand check of the built
-0.1.2 (the plan's step 4). Then version 0.1.2 and the release; after both stores serve it, GO-LIVE 8.6.
+because the reworded privacy line names a setting 0.1.1 lacks. **Hand check of the built 0.1.2: PASSED 2026-11-18**
+(Chrome, Firefox, Brave; `decisions.md`, "0.1.2 HAND CHECK PASSED"). Version is 0.1.2; the CHANGELOG heading stays
+"Unreleased" until release day. **Waiting on the human:** approval of the AMO 0.1.2 texts (GO-LIVE, Later releases,
+DRAFT); then push, CI, GO-LIVE 5.0 (the `file://` watch script on Windows), the tag and the release; after both stores
+serve 0.1.2, GO-LIVE 8.6.
 **Also 2026-11-18:** the tester's mixed save sequences (a swap, then an in-place edit) are green on every route
 (`c203ee2`; `decisions.md`, "0.1.2: WATCH, MIXED SAVE SEQUENCES").
 

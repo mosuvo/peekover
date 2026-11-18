@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - On the app page in a wide window, a round button on the edge of the file sidebar hides it and shows it again, and Peekover remembers your choice.
-- The setup guide has a "Try it" button that opens a sample markdown file that comes with Peekover.
+- The setup guide has a "Try it" section with a button that opens a sample markdown file that comes with Peekover.
 - In Firefox, the setup guide's "Open the Add-ons Manager" button opens Peekover's page in the Add-ons Manager.
 
 ### Changed

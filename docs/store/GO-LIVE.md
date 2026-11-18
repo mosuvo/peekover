@@ -608,6 +608,36 @@ retired.*
 
 *From 0.1.1 on: one note per release, with the same evidence as 5.1–5.5 and 10.2.*
 
+- **0.1.2 to AMO (7.2 for a new version) · DRAFT 2026-11-18, for the human's approval (not yet approved):** upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
+  - **Version notes (public):**
+    ```
+    - On the app page in a wide window, a round button on the edge of the file sidebar hides it and shows it again, and Peekover remembers your choice.
+    - The setup guide has a "Try it" section with a button that opens a sample markdown file that comes with Peekover.
+    - In Firefox, the setup guide's "Open the Add-ons Manager" button opens Peekover's page in the Add-ons Manager.
+    - The setup guide is a full page with larger text, a clear status at the top, steps for your browser only, and drawings of where the setting is.
+    ```
+  - **Notes for reviewers:**
+    ```
+    Peekover 0.1.2. Source code: peekover-0.1.2-sources.zip, uploaded with this version.
+
+    Build steps: SOURCE_CODE_REVIEW.md at the root of the sources zip (Node 22, pnpm 10.33.0, x64). In the folder that holds package.json:
+      npx --yes pnpm@10.33.0 install --frozen-lockfile
+      npx --yes pnpm@10.33.0 zip -b firefox
+    .output/peekover-0.1.2-firefox.zip is then byte-identical to the uploaded package.
+
+    SHA-256, from SHA256SUMS in the v0.1.2 GitHub release (https://github.com/mosuvo/peekover/releases/tag/v0.1.2):
+      <SHA-256 of peekover-0.1.2-firefox.zip>  peekover-0.1.2-firefox.zip
+      <SHA-256 of peekover-0.1.2-sources.zip>  peekover-0.1.2-sources.zip
+
+    Manifest change: the manifest gained one key, options_ui: { "page": "onboarding.html?embedded", "open_in_tab": false }. It is not a permission: permissions stay [], and the content-script matches are unchanged. It lets the setup guide's "Open the Add-ons Manager" button call runtime.openOptionsPage(), which opens Peekover's card in about:addons one tab away from the "Access local files on your computer" setting (Firefox refuses tabs.create for about:addons). The Options tab shows the setup guide itself, a page packaged in the add-on, with no network access.
+
+    What changed since 0.1.1: the setup guide is a full page with step drawings (inline SVG built with DOM calls, no HTML parsing) and a "Try it" button that opens the app page with a sample markdown file bundled in the package (no request, nothing stored); the app page's file sidebar can be hidden with a button, a choice kept in the add-on's own IndexedDB. No dependency changed (pnpm-lock.yaml is the same as 0.1.1's). The sources zip now also leaves out two local-only folders (.local/ and video/) by name; neither is part of the build.
+
+    Validator warnings: a local run of addons-linter 10.15.0 on this package gives 0 errors and 17 warnings, the same 17 as 0.1.1, in the same files; the counts will be confirmed against this upload's validation report.
+    - "The Function constructor is eval" (4): all in library code, lodash's global-object check `freeGlobal || freeSelf || Function('return this')()`, bundled in the Mermaid chunks (dagre's graphlib, cytoscape, and two lodash-es copies in Mermaid's parser chunk). The Function branch is never called: on app.html the earlier operands already return the global object. If it were reached, the extension's MV3 content security policy (no 'unsafe-eval') would block it.
+    - "Unsafe assignment to innerHTML" (13): 5 in Peekover's own code, each writing DOMPurify's output into an inert <template> of a separate document, never into a live element (the reader, diagrams, math, the diff view); 2 in DOMPurify itself (its document fallback, used only when DOMParser fails); 6 in Mermaid and d3, which load only on the extension's own page, app.html, with Mermaid set to securityLevel "strict", and whose SVG output then goes through DOMPurify before it is shown. The content script carries only Peekover's own sites and DOMPurify's. The new setup-guide code adds none.
+    ```
+
 - **0.1.1 approved in both stores · recorded 2026-11-16 · the human:** **Chrome Web Store:** Google approved and published 0.1.1 (by 2026-11-16; auto-publish on, 10.2). **AMO:** approved 0.1.1 on Sun 2026-11-15, 8:46 PM local, "tentatively approved" (the same wording as 0.1.0's; a human review may still follow). The local 0.1.1 download folder (`C:\Users\User\peekover-v0.1.1\`) is deleted. The store screenshot retakes (Chrome and AMO, 8.5) are **postponed until after 0.1.2**, whose sidebar and setup-guide changes alter the UI again. Not recorded: the comparison of AMO's 0.1.1 validation report with the 17 warnings (previous note).
 
 - **0.1.1 to AMO (7.2 for a new version) · texts approved by the human 2026-11-15; submitted the same day (next note):** upload `peekover-0.1.1-firefox.zip` and, when asked for source code, `peekover-0.1.1-sources.zip`, both from the v0.1.1 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Paste these two texts as they stand. Then compare the upload's validation report with the warning counts in the reviewer notes (a local addons-linter 10.15.0 run, 2026-11-15: 0 errors, 17 warnings, 4 eval + 13 innerHTML, the same sites as 0.1.0).
