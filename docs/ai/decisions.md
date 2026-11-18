@@ -1,6 +1,16 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · 0.1.2: WATCH, MIXED SAVE SEQUENCES (the tester's case): green, no fix.** A swap, then an in-place edit of
+  the REPLACEMENT file, proves the watch reattached: delete-create at once / absent 300 ms / absent 1.5 s, then in-place;
+  rename, then in-place. `watchAtomicSave.browser.test.ts` (both engines) and `scripts/watch-atomic-content.ts` (the
+  tab): exactly one update each, no note, still watching, on Windows and in the Linux Docker image (3 runs, 26 / 26;
+  the script 12 / 12 on both). Chromium records after the swap: Windows `disappeared, modified, modified`, Linux
+  `disappeared, modified` (rename: `appeared, modified`); the `modified` is the re-established observer firing on the
+  new file. **Ablation:** with `handleDeath`'s re-observe removed (re-read once, observe nothing), the three
+  delete-create sequences go red at step 2 on Chromium ("reader shows BBBB; watching true; note: null", a silent stop),
+  Firefox stays green (it polls), and rename-then-in-place stays green: `appeared` is not a dead record, so the original
+  observation survives a rename and nothing needs reattaching. Restored; `observerDetector.ts` equals HEAD.
 - **2026-11-18 · HUMAN RULING: the 0.1.2 watch CHANGELOG line; the file:// script stays out of CI.** CHANGELOG
   `## 0.1.2 - Unreleased` / Fixed: "On the app page in Chromium-based browsers, watching no longer stops when a file is
   deleted and written again a moment later, as some editors and tools do when saving." (ledger row 657). Not in CI

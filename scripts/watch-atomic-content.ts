@@ -8,7 +8,8 @@
 // stale. This measures that, end to end, with the real extension in Chromium: a real `file://` tab, the reader the
 // content script mounted, its own Watch pill pressed by a real click, and each save done by the OS on a real file:
 //   in-place · rename (temp file in the same folder, renamed over) · delete-create (at once, and absent 300/1500 ms)
-// each twice, in a fresh-size and a same-size-same-mtime variant. Pass = each save gives EXACTLY ONE re-render with
+// each twice, in a fresh-size and a same-size-same-mtime variant; and a swap (delete-create at once / absent 300 or
+// 1500 ms, or rename) followed by an in-place edit of the replacement file. Pass = each save gives EXACTLY ONE re-render with
 // the new text, watching stays on, and no note is shown. CHROMIUM ONLY: Firefox has no content-script watch (spec 005
 // §7-1: Gecko refuses the background's `file://` read), and Playwright cannot load an add-on into Firefox.
 // Exit 0 when every cell passes, 1 otherwise.
@@ -75,8 +76,11 @@ const STATE = `(() => {
   return { pressed: pill ? pill.getAttribute('aria-pressed') : null, note: note && !note.hidden ? note.textContent : null };
 })()`;
 
-async function cell(page: Page, dir: string, style: Style, sameSize: boolean, gapMs: number): Promise<string | null> {
-  const file = path.join(dir, `notes-${style}-${sameSize ? 's' : 'n'}-${gapMs}.md`);
+/** One save of a cell: its style and, for delete-create, how long the file is absent. */
+type Step = [Style, number];
+
+async function cell(page: Page, dir: string, steps: [Step, Step], sameSize: boolean): Promise<string | null> {
+  const file = path.join(dir, `notes-${steps.map(([s, g]) => `${s}${g}`).join('-')}-${sameSize ? 's' : 'n'}.md`);
   const [v0, ...next] = versions(sameSize);
   fs.writeFileSync(file, v0, 'utf8');
   await page.goto(pathToFileURL(file).href, { waitUntil: 'load' });
@@ -86,6 +90,7 @@ async function cell(page: Page, dir: string, style: Style, sameSize: boolean, ga
   await sleep(400);
   for (const [n, text] of next.entries()) {
     const mark = /Version (\w{4})/.exec(text)![1];
+    const [style, gapMs] = steps[n];
     await save(file, text, style, sameSize, gapMs);
     const seen = await page
       .waitForFunction(`${READER_TEXT}.includes('Version ${mark}')`, undefined, { timeout: 8000 })
@@ -112,12 +117,20 @@ async function main(): Promise<void> {
     const page = await ctx.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    const cells: [Style, boolean, number][] = [];
-    for (const style of ['in-place', 'rename', 'delete-create'] as Style[]) for (const same of [false, true]) cells.push([style, same, 0]);
-    cells.push(['delete-create', false, 300], ['delete-create', false, 1500]);
-    for (const [style, same, gap] of cells) {
-      const label = `${style}${gap ? ` (absent ${gap} ms)` : ''}, ${same ? 'same size and mtime' : 'new size and mtime'}`;
-      const fault = await cell(page, dir, style, same, gap);
+    // Each cell saves twice. The first six repeat one style; then delete-create with the file absent; then the mixed
+    // sequences (the tester, 2026-11-18): a swap, then an in-place edit of the replacement file.
+    const cells: [[Step, Step], boolean][] = [];
+    for (const style of ['in-place', 'rename', 'delete-create'] as Style[]) {
+      for (const same of [false, true]) cells.push([[[style, 0], [style, 0]], same]);
+    }
+    for (const gap of [300, 1500]) cells.push([[['delete-create', gap], ['delete-create', gap]], false]);
+    for (const gap of [0, 300, 1500]) cells.push([[['delete-create', gap], ['in-place', 0]], false]);
+    cells.push([[['rename', 0], ['in-place', 0]], false]);
+    const stepLabel = ([style, gap]: Step) => `${style}${gap ? ` (absent ${gap} ms)` : ''}`;
+    for (const [steps, same] of cells) {
+      const order = steps[0][0] === steps[1][0] && steps[0][1] === steps[1][1] ? `${stepLabel(steps[0])}, twice` : steps.map(stepLabel).join(', then ');
+      const label = `${order}, ${same ? 'same size and mtime' : 'new size and mtime'}`;
+      const fault = await cell(page, dir, steps, same);
       if (fault) failed += 1;
       console.log(`${fault ? 'FAIL' : 'PASS'}  ${process.platform}  file:// tab  ${label}${fault ? `  — ${fault}` : ''}`);
     }

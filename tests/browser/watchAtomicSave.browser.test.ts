@@ -277,6 +277,41 @@ describe(`Watch on a real disk folder — ${ROUTE}`, () => {
     }, 40000);
   }
 
+  // Mixed sequences (the tester, 2026-11-18): after a swap, edit the REPLACEMENT file in place. The second update proves
+  // the watch reattached to the new file, not merely re-read once: on Chromium the observer was re-established on the
+  // swapped file (a record had to fire for the in-place edit); on Firefox the polled File reads the new one.
+  const MIXED: Array<{ first: SaveStyle; gapMs: number }> = [
+    { first: 'delete-create', gapMs: 0 },
+    { first: 'delete-create', gapMs: 300 },
+    { first: 'delete-create', gapMs: 1500 },
+    { first: 'rename', gapMs: 0 },
+  ];
+  for (const { first, gapMs } of MIXED) {
+    const name = `${first}${gapMs ? ` (absent ${gapMs} ms)` : ''}, then in-place`;
+    it(`${name}: one update each, no error, still watching`, async () => {
+      const [v0, v1, v2] = versions(false);
+      const dir = await commands.diskFixture('create', { 'notes.md': v0 });
+      cleanup.push(() => removeFolder(dir));
+      const file = `${dir}${sep}notes.md`;
+      const records = tapObserver();
+      const { host } = await openAndWatch(dir, file);
+      const remounts = countRemounts(host);
+      await sleep(400);
+      const steps: Array<[string, SaveStyle, number]> = [[v1, first, gapMs], [v2, 'in-place', 0]];
+      for (const [n, [next, style, gap]] of steps.entries()) {
+        await commands.diskSave(file, next, style, false, gap);
+        const seen = await waitFor(() => readerText(host).includes(`Version ${marker(next)}`));
+        await sleep(QUIET_MS);
+        const why = `step ${n + 1} (${style}); reader shows "${marker(readerText(host))}"; observer records [${records.join(', ')}]; watching ${isWatching()}; note: ${watchNote()}`;
+        expect(seen, `the new text never reached the reader — ${why}`).toBeTruthy();
+        expect(remounts(), `exactly one update per save — ${why}`).toBe(n + 1);
+        expect(isWatching(), `watching stopped — ${why}`).toBe(true);
+        expect(watchNote(), `an error note is shown — ${why}`).toBeNull();
+      }
+      console.info(`[watchAtomicSave] ${isChromium ? 'chromium' : 'firefox'} ${navigator.platform} ${name}: records [${records.join(', ')}]`);
+    }, 40000);
+  }
+
   // The other side of that grace: a file deleted FOR GOOD still ends the watch with the designed note, and the reader
   // keeps the last version (never blank, never a silent stop). Both routes give up after DEAD_AFTER_FAILURES checks.
   it('a file deleted for good stops the watch with the note, and keeps the last version', async () => {
