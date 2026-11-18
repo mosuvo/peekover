@@ -1,6 +1,12 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · HUMAN RULING: the 0.1.2 CHANGELOG uses the approved 2026-11-16 draft; the site waits for both stores.**
+  CHANGELOG `## 0.1.2 - Unreleased` gains the full Added / Changed draft from Phase B, word for word (the sidebar, Try it,
+  the Firefox Add-ons Manager button; the full-page guide), ledger rows 658–661; the later sidebar proposal is dropped.
+  The site (its privacy page names the sidebar setting) is not redeployed until 0.1.2 is live in both stores: GO-LIVE
+  8.6. Why: the sentence describes a setting 0.1.1 does not have. Revisit: when both listings show 0.1.2.
+
 - **2026-11-18 · 0.1.2 B4: THE COLLAPSIBLE SIDEBAR, as approved (the toggle prototype approved by the human
   2026-11-18: "continue with the sidebar as approved").**
   - **What:** `src/app/sidebarToggle.ts` (the button, the chevron drawn by DOM calls, the 20 px rail, the CSS) wired in

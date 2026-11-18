@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## 0.1.2 - Unreleased
 
+### Added
+
+- On the app page in a wide window, a round button on the edge of the file sidebar hides it and shows it again, and Peekover remembers your choice.
+- The setup guide has a "Try it" button that opens a sample markdown file that comes with Peekover.
+- In Firefox, the setup guide's "Open the Add-ons Manager" button opens Peekover's page in the Add-ons Manager.
+
+### Changed
+
+- The setup guide is a full page with larger text, a clear status at the top, steps for your browser only, and drawings of where the setting is.
+
 ### Fixed
 
 - On the app page in Chromium-based browsers, watching no longer stops when a file is deleted and written again a moment later, as some editors and tools do when saving.

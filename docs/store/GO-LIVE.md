@@ -409,6 +409,13 @@ the README), never from an earlier copy, a draft or a screenshot.
     file and the ledger rows updated together, `tests/storeScreenshots.test.ts` and `tests/truthPins.test.ts` green).
   - **If it fails:** the listings stay up while the replacement is made; a screenshot can be swapped without a new
     package.
+- [ ] **8.6 (0.1.2) Redeploy the site only once 0.1.2 is live in both stores.** The site's privacy page now says
+  Peekover stores "whether the file sidebar is hidden" (ledger row 357), a setting 0.1.1 does not have. Until both
+  stores serve 0.1.2, the live site keeps the 0.1.1 wording: **do not run step 3.2 before then**, for any reason
+  (HUMAN RULING 2026-11-18, `docs/ai/decisions.md`).
+  - **Do:** when the Chrome Web Store and Firefox Add-ons listings both show version 0.1.2, run step 3.2.
+  - **Check:** the live https://peekover.dev/privacy/ lists "whether the file sidebar is hidden" among the settings.
+  - **If one store is still reviewing:** wait. A site change needed before then is its own decision for the human.
 
 ## 9 · Rollback — if something has to come down
 
