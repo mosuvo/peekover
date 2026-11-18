@@ -1,6 +1,33 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · 0.1.2 REPRO KIT and the bug-report form (HUMAN APPROVAL, with six changes), before the tag.**
+  - **Why:** a tester's suggestion (2026-11-18): a sample folder covering file access, Watch and Compare would help Mac
+    users report problems others can repeat. The human asked for it in this release round.
+  - **What:** `samples/repro-kit/` (README with steps 1–11, each with "You should see"; `1-file-access.md`,
+    `2-watch.md`, `3-compare-a.md` / `3-compare-b.md`, sample text under 300 bytes each);
+    `.github/ISSUE_TEMPLATE/bug_report.yml` (OS, browser, Peekover version from the app page's footer, route, kit step,
+    other markdown extensions off, saw / expected; no personal data, no private files); README "Reporting a problem".
+    SECURITY.md not linked: it covers private vulnerability reports, the kit sends people to public issues.
+  - **Mismatch flagged vs. the brief:** "on the Chromium picker route a changed file can't be reopened" holds only where
+    the folder opens as a snapshot (no `showDirectoryPicker`: Brave); Chrome and Edge keep a live folder. Worded so.
+    Compare is registered only where Watch is offered, so the kit has every browser drag the folder in.
+  - **Checked at the human's request:** "Setup guide" is a toolbar link in 0.1.2, behind "⋯" only at COMPACT_MAX =
+    863 px and below (`src/app/toolbar.ts`), worded for both widths; the Watch control reads "Watching" while watching
+    (`src/watch/watchControl.ts`), as the kit says.
+  - **truthPins:** the kit README is a surface (`REPRO-KIT`); the form is read by `issueTemplateSentences` (every shown
+    string double-quoted on one line; bare step numbers skipped), with a firing control. "Download ZIP" (the human's
+    wording, GitHub's button) is the one capital "ZIP" allowed outside "Planned" (`withoutGithubZipLabel`); ablated:
+    with the exemption removed, REPRO-KIT's false-figures test and the control go red, restored green. Ledger rows
+    662–735 (673, 675 withdrawn: replaced by 727–729).
+  - **A red on the way:** the kit's seven unlabelled fences moved `codeDetect.test.ts`'s repository corpus (28 → 35, 20 →
+    27). The fences were labelled (`sh`, `powershell`, `text`), not the pins re-banked.
+  - **Verify:** lint 0; `pnpm test` 1,819 / 1,819 (96 files); truthPins + manifest 135 / 135; both engines built. Store
+    zips byte-identical to the build before the kit (HEAD `0ccf912`, re-zipped twice for a control): chrome
+    `dd0754fb…e7aa`, firefox `94755d74…70ab`, before and after. Only the sources zip moved (`9ef70c6c…` → `3455c03e…`),
+    now with `samples/repro-kit/` (5 files); `scripts/check-sources-zip.ts`: every entry tracked. `.github/` stays out
+    (a dotfolder). Not run on a real browser, and not on macOS.
+
 - **2026-11-18 · 0.1.2 HAND CHECK PASSED (the human, the built 0.1.2); version 0.1.2; AMO texts drafted.**
   - **Hand check, PASSED:** Chrome: the sidebar folds and unfolds, the reading place is kept, the fold survives a reload
     and a reopen from Recent, Wipe opens it, the drawer below 1189 px; the setup guide; Open the sample; watch through a

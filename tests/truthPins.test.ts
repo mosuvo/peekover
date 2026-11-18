@@ -29,6 +29,8 @@ const SURFACES = {
   SOURCE_CODE_REVIEW: 'SOURCE_CODE_REVIEW.md',
   // GO-LIVE (2026-11-12): GitHub finds a security policy only in .github/, the root or docs/, so a pointer joins.
   'GITHUB-SECURITY': '.github/SECURITY.md',
+  // 0.1.2 (2026-11-18): the repro kit's README, the steps a tester follows before a bug report.
+  'REPRO-KIT': 'samples/repro-kit/README.md',
 } as const;
 type Surface = keyof typeof SURFACES;
 const LEDGER = 'docs/store/claims.md';
@@ -140,6 +142,11 @@ describe('the store-URL check (GO-LIVE 8.2)', () => {
     }
   });
 });
+
+/** "ZIP" in capitals names the unbuilt ZIP export (allowed only under "Planned"). One exception: GitHub's own button
+ *  label "Download ZIP", which the repro kit names so a tester can get the files (0.1.2, HUMAN COPY APPROVAL 2026-11-18). */
+const ZIP_EXPORT = /\bZIP\b/;
+const withoutGithubZipLabel = (t: string): string => t.replace(/\bDownload ZIP\b/g, '');
 
 const EMAIL = /hello@peekover\.dev/i;
 /** Where each surface may name the address (G-1): its contact section. Surfaces not listed name it nowhere. */
@@ -253,11 +260,18 @@ describe('README and SECURITY.md say only what ships (013 task 1.2)', () => {
     // Not built: DOCX / ZIP export, AI features, publishing — allowed only under "Planned".
     // "ZIP" (the export) is matched by case: a lower-case "zip" is the extension's own package (REPRODUCING, 7.3).
     const NOT_BUILT = /\bDOCX\b|on-device AI|\bBYOK\b|bring[- ]your[- ]own[- ]key|AI (rewrite|features?|assist)|\bpublish(ing)?\b/i;
-    const ZIP_EXPORT = /\bZIP\b/;
     const outside = linesWithSection(text)
-      .filter((l) => (NOT_BUILT.test(l.text) || ZIP_EXPORT.test(l.text)) && !isPlanned(l.section))
+      .filter((l) => (NOT_BUILT.test(l.text) || ZIP_EXPORT.test(withoutGithubZipLabel(l.text))) && !isPlanned(l.section))
       .map((l) => `[${l.section || 'top'}] ${l.text.trim()}`);
     expect(outside, `unbuilt features presented outside "Planned" in ${surface}`).toEqual([]);
+  });
+
+  it('the ZIP-export ban fires on "ZIP" anywhere but GitHub\'s own "Download ZIP" button label', () => {
+    const hits = (t: string) => ZIP_EXPORT.test(withoutGithubZipLabel(t));
+    expect(hits('On GitHub, choose Code → Download ZIP and unzip it.')).toBe(false);
+    expect(hits('Exports a ZIP of the folder.')).toBe(true);
+    expect(hits('Download ZIP, or export a ZIP.')).toBe(true);
+    expect(hits('Download ZIPs of the folder.')).toBe(false); // \b: "ZIPs" is not the word ZIP; unchanged from before
   });
 
   it("every line of README's feature list has a ledger row, status true now, with evidence", () => {
@@ -487,6 +501,44 @@ describe('the bundled sample says only what the ledger holds (0.1.2 D4)', () => 
     const changed = read(SAMPLE).replace('This file comes with Peekover.', 'This file comes with Peekover today.');
     const known = new Set(ledgerRows().filter((r) => r.surface === 'sample').map((r) => r.sentence));
     expect(sampleSentences(changed).filter((t) => !known.has(t))).toEqual(['This file comes with Peekover today.']);
+  });
+});
+
+// ── 0.1.2 (2026-11-18): the bug-report issue form (`.github/ISSUE_TEMPLATE/bug_report.yml`, surface "issue-template").
+// GitHub shows its name, descriptions, labels, markdown values and dropdown options. They are read from the source
+// text (no YAML dependency), so the form keeps every shown string double-quoted on one line, and each sentence must
+// have an "issue-template" row. Keys GitHub does not show (type, id, labels, validations) are not read.
+const ISSUE_TEMPLATE = '.github/ISSUE_TEMPLATE/bug_report.yml';
+export function issueTemplateSentences(yml: string): string[] {
+  const out: string[] = [];
+  for (const line of yml.replace(/\r\n/g, '\n').split('\n')) {
+    const m =
+      /^\s*(?:-\s+)?(?:name|description|label|value|placeholder):\s*"((?:[^"\\]|\\.)*)"\s*$/.exec(line) ??
+      /^\s*-\s+"((?:[^"\\]|\\.)*)"\s*$/.exec(line);
+    // A bare number is a step-number option ("Which repro-kit step failed?"), not a sentence.
+    if (!m || /^\d+$/.test(m[1])) continue;
+    out.push(...m[1].replace(/\\"/g, '"').split(/(?<=\.)\s+(?=[A-Z])/).map((t) => t.trim()).filter(Boolean));
+  }
+  return out;
+}
+
+describe('the bug-report form says only what the ledger holds (0.1.2)', () => {
+  it('every shown string of the form has an "issue-template" ledger row', () => {
+    const said = issueTemplateSentences(read(ISSUE_TEMPLATE));
+    expect(said.length, 'the reader finds the form text (non-vacuous)').toBeGreaterThanOrEqual(10);
+    const known = new Set(ledgerRows().filter((r) => r.surface === 'issue-template' && r.status !== 'withdrawn').map((r) => r.sentence));
+    expect(said.filter((t) => !known.has(t)), 'issue-form strings with no ledger row').toEqual([]);
+  });
+
+  it('the reader fires on a changed label, a changed option, and an unquoted value', () => {
+    const src = read(ISSUE_TEMPLATE);
+    const known = new Set(ledgerRows().filter((r) => r.surface === 'issue-template').map((r) => r.sentence));
+    const unknown = (yml: string) => issueTemplateSentences(yml).filter((t) => !known.has(t));
+    expect(unknown(src.replace('label: "Browser and version"', 'label: "Browser and build"'))).toEqual(['Browser and build']);
+    expect(unknown(src.replace('- "I didn\'t use the repro kit"', '- "I skipped the kit"'))).toEqual(['I skipped the kit']);
+    // An unquoted value is not read: the form must keep its shown strings quoted, or this count drops and the test above
+    // stops covering them. Pinned so the shape rule is visible.
+    expect(issueTemplateSentences('      label: Browser and version\n')).toEqual([]);
   });
 });
 
@@ -730,6 +782,7 @@ function surfaceSentences(surface: string): Set<string> | null {
   if (surface in LISTINGS) return new Set(sentences(listingText(surface as Listing)).map((s) => s.text));
   if (surface === 'onboarding') return new Set(onboardingSentences(read(ONBOARDING)));
   if (surface === 'sample') return new Set(sampleSentences(read(SAMPLE)));
+  if (surface === 'issue-template') return new Set(issueTemplateSentences(read(ISSUE_TEMPLATE)));
   if (surface === 'site') {
     const privacy = siteBlocks(read('site/privacy/index.html')).flatMap((b) => b.text.split(/(?<=\.)\s+(?=[A-Z])/));
     // The privacy page's meta description is shown by search engines; it is the one <head> text with a row.

@@ -67,6 +67,11 @@ To load it in Chrome or Edge, turn on Developer mode on the extensions page and 
 To load it in Firefox, open `about:debugging`, choose "This Firefox", then "Load Temporary Add-on", and pick `.output/firefox-mv3/manifest.json`.
 `pnpm test` runs the unit tests and `pnpm lint` runs the linter and the type check.
 
+## Reporting a problem
+
+To report a problem, open an issue on GitHub and choose "Bug report".
+The [repro kit](samples/repro-kit/README.md) has sample files and numbered steps for reading a file from your computer, Watch and Compare.
+
 ## Licence
 
 Peekover is released under the MIT licence (see [LICENSE](LICENSE)).

@@ -1,0 +1,80 @@
+name: "Bug report"
+description: "Something in Peekover doesn't work as its README or setup guide says."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please don't include personal data, and don't attach private files. The repro kit in samples/repro-kit has sample files and numbered steps for reading a file from your computer, Watch and Compare."
+  - type: input
+    id: os
+    attributes:
+      label: "Operating system and version"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: "Browser and version"
+    validations:
+      required: true
+  - type: input
+    id: peekover-version
+    attributes:
+      label: "Peekover version"
+      description: "It is shown in the app page's footer, after the word Peekover."
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: "How was the file opened?"
+      options:
+        - "With Open a folder on the app page (the folder picker)"
+        - "By dragging a folder onto the app page"
+        - "In a tab, from the computer (a file:// address)"
+        - "In a tab, as a raw file on the web (a raw URL)"
+        - "Not sure / other"
+    validations:
+      required: true
+  - type: dropdown
+    id: other-extensions
+    attributes:
+      label: "Does it still happen with other markdown extensions turned off?"
+      options:
+        - "Yes, it still happens"
+        - "No, it goes away"
+        - "I haven't tried"
+    validations:
+      required: true
+  - type: dropdown
+    id: kit-step
+    attributes:
+      label: "Which repro-kit step failed?"
+      options:
+        - "I didn't use the repro kit"
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+        - "6"
+        - "7"
+        - "8"
+        - "9"
+        - "10"
+        - "11"
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: "What you saw"
+      description: "Copy any message Peekover showed, word for word."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What you expected"
+    validations:
+      required: true

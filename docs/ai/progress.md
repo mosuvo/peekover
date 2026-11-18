@@ -19,6 +19,8 @@ because the reworded privacy line names a setting 0.1.1 lacks. **Hand check of t
 "Unreleased" until release day. AMO 0.1.2 texts APPROVED 2026-11-18 (GO-LIVE, Later releases). **Waiting on the human:**
 push, CI, GO-LIVE 5.0 (the `file://` watch script on Windows), the tag and the release; after both stores
 serve 0.1.2, GO-LIVE 8.6.
+**Also 2026-11-18, before the tag:** the repro kit (`samples/repro-kit/`), the bug-report form and README's "Reporting
+a problem", approved by the human; store zips unchanged, byte for byte (`decisions.md`, "0.1.2 REPRO KIT").
 **Also 2026-11-18:** the tester's mixed save sequences (a swap, then an in-place edit) are green on every route
 (`c203ee2`; `decisions.md`, "0.1.2: WATCH, MIXED SAVE SEQUENCES").
 
