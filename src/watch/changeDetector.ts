@@ -44,6 +44,23 @@ export type OnText = (text: string) => void;
 export type OnReadError = (cause: unknown) => void;
 
 /**
+ * How many CONSECUTIVE failed reads mean the watch is dead rather than merely interrupted.
+ *
+ * PROVISIONAL, and deliberately not an asserted acceptance threshold (the standing rule). The
+ * shape of the number matters more than its value: it must be >1, because a file being rewritten
+ * can briefly fail to open and a watch that died on the first blip would be useless against
+ * exactly the agent-writes-continuously workload this feature exists for; and it must be small,
+ * because spec §4 forbids retrying forever. Three ticks is a few seconds at the current poll
+ * interval — long enough to ride out a rewrite, short enough that a deleted file is reported while
+ * the user still remembers deleting it.
+ *
+ * Both detectors apply it (0.1.2): the controller counts failed POLLS against it, and `observerDetector` checks a file
+ * that a `disappeared` or `errored` record left unreadable this many times, one fallback interval apart, before it
+ * reports the watch dead. A delete-then-create save (the file absent for a moment) is the case that needed it.
+ */
+export const DEAD_AFTER_FAILURES = 3;
+
+/**
  * The one normalisation every detector compare uses, for fresh reads and a seeded baseline alike: a
  * leading byte-order mark is dropped and CRLF / lone CR become LF. The rendered source and a fresh
  * read can differ only there (a tab's text came through the browser's text view, which normalises

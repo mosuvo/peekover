@@ -224,22 +224,13 @@ import { resolveScrollContainer } from '../render/scrollContainer';
 import { readerSourceFor } from '../render/readerMode';
 import { normalise, storeSnapshot } from '../app/snapshots';
 import { getCaptureFlag } from '../app/captureFlag';
-import type { ChangeDetector } from './changeDetector';
+import { DEAD_AFTER_FAILURES, type ChangeDetector } from './changeDetector';
 import { notifyWatchChanged, setWatchNote, type WatchTarget } from './watchRegistry';
 import { signalWatchUpdate } from './watchControl';
 
-/**
- * How many CONSECUTIVE failed reads mean the watch is dead rather than merely interrupted.
- *
- * PROVISIONAL, and deliberately not an asserted acceptance threshold (the standing rule). The
- * shape of the number matters more than its value: it must be >1, because a file being rewritten
- * can briefly fail to open and a watch that died on the first blip would be useless against
- * exactly the agent-writes-continuously workload this feature exists for; and it must be small,
- * because spec §4 forbids retrying forever. Three ticks is a few seconds at the current poll
- * interval — long enough to ride out a rewrite, short enough that a deleted file is reported while
- * the user still remembers deleting it.
- */
-export const DEAD_AFTER_FAILURES = 3;
+/** Re-exported from `changeDetector.ts`, where it now lives (0.1.2): the observer path's readability ladder applies
+ *  the same count, so there is one number, not two that could drift. */
+export { DEAD_AFTER_FAILURES };
 
 /**
  * How close to the bottom still counts as being AT the bottom.

@@ -1,6 +1,34 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-11-18 · 0.1.2: WATCH ACROSS SAVE STYLES, measured on disk; one fix (the observer's readability check).**
+  Post-launch feedback (2026-11-18): an atomic save on Linux left "the open handle" reading old text; it suggested a
+  rename-over regression test. Diagnosed first, red-first.
+  - **What Watch does, per route** (all compare CONTENT after `normalizeForCompare`; none keys on size or mtime):
+    Chromium picker and drop: a per-file `FileSystemFileHandle`, `FileSystemObserver` on it (`detectorForFile`), each
+    record re-reads `getFile().text()`; the handle resolves its PATH on each read (spike: read after a rename-over
+    returned the new text). Firefox drop: a 1 Hz poll of the entry's `File.text()` (fresh bytes; `size` frozen).
+    `file://` tab (Chromium only): a 1 Hz poll; the background re-fetches the URL by path. NOTE vs. the kickoff: the
+    Chromium drag route does not poll an entry; Chromium drops yield live handles (`openFolderFromDrop`).
+  - **Harness, new:** `diskSave` (in-place / rename from a temp file in the same folder / delete-create, `keepMtime`,
+    `gapMs`) and `chromiumDropFolder` (CDP `Input.dispatchDragEvent` with `data.files`: a REAL disk directory handle
+    with no human, which perf-watch.ts recorded as impossible; the picker itself stays undrivable: CDP interception
+    aborts `showDirectoryPicker`). Firefox: `setInputFiles` fills no `webkitEntries`, so the entry wrapper stays
+    fabricated around a disk-backed File (as firefoxDragWatch).
+  - **Measured (Windows 11 here; Linux: mcr.microsoft.com/playwright:v1.61.1-noble in Docker, fixtures on the
+    container's overlay fs, NOT CI):** all three styles, twice, with and without same-size-same-mtime-second: exactly
+    one update each, no note, both engines, both OSes; the `file://` tab likewise (`scripts/watch-atomic-content.ts`).
+    Chromium records: in-place `modified`, rename `appeared`, delete-create `disappeared` (same on both OSes).
+    **RED:** delete, then create after a gap: Chromium stopped with DEAD_READ_NOTE at 1.5 s (Windows) and at 300 ms
+    and 1.5 s (Linux); Firefox and the tab rode it out (3 failed polls needed). The feedback's stale-text symptom
+    did not reproduce on any route.
+  - **Fix:** `observerDetector.handleDeath` checks readability `DEAD_AFTER_FAILURES` times, `fallbackIntervalMs`
+    apart, before `onDead`; the constant moved to `changeDetector.ts` (one number for both paths; re-exported by
+    `watchController.ts`). A file deleted for good still stops with the note (new test, both engines), now about 2 s
+    after the record instead of at once.
+  - **Windows harness note:** Chromium keeps the FIRST dropped folder open, so its removal gets EPERM; `remove` retries
+    and the test defers a refusal to `afterAll`.
+  - Revisit-when: CI (Linux, ext4) disagrees with the Docker run, or Chromium changes its observer's record types.
 - **2026-11-16 · 0.1.2 B3: THE SETUP GUIDE, redesigned as approved, with `options_ui` (D1–D6).**
   - **Page** (`src/app/onboarding.ts`): a full-width page — a bar with the mark ("Peekover · Setup guide"), one column of
     at most 880 px with a 16 px gutter, 17 px text, the title in Literata 700; a status block (label + the state's

@@ -14,7 +14,8 @@
 //
 //   1. Is the file still READABLE? That is the decisive fact — an observation can only be
 //      re-established for a file that still exists, and no mechanism whatsoever can watch a file
-//      that cannot be opened. Unreadable ⇒ surface the designed dead state.
+//      that cannot be opened. Unreadable on DEAD_AFTER_FAILURES checks, one fallback interval
+//      apart (a delete-then-create save is briefly absent, 0.1.2) ⇒ surface the designed dead state.
 //   2. Readable ⇒ RE-OBSERVE. An atomic save that swapped the file underneath us lands here, and
 //      the re-read that follows picks up the content we missed while dead.
 //   3. Re-observe failed but the file reads ⇒ FALL BACK TO POLLING. Degraded, still watching.
@@ -37,7 +38,13 @@
 // the record itself is fabricated. That is the honest maximum here, and it is stated again in
 // `tests/browser/watchDetector.browser.test.ts`.
 
-import { normalizeForCompare, pollingDetector, type ChangeDetector, type OnText } from './changeDetector';
+import {
+  DEAD_AFTER_FAILURES,
+  normalizeForCompare,
+  pollingDetector,
+  type ChangeDetector,
+  type OnText,
+} from './changeDetector';
 
 // --- the FileSystemObserver shape (absent from lib.dom) -----------------------------
 
@@ -188,12 +195,22 @@ export function observerDetector(
     if (!running) return;
     disconnectObserver();
 
-    // 1. Readability is decisive — nothing can watch a file that cannot be opened.
-    try {
-      await fileHandle.getFile();
-    } catch (err) {
-      dead(reason, `${detail}; the file is no longer readable: ${String(err)}`);
-      return;
+    // 1. Readability is decisive — nothing can watch a file that cannot be opened. But a file that is absent NOW may
+    //    be back in a moment: a delete-then-create save leaves a gap, and the `disappeared` record lands inside it
+    //    (measured 0.1.2: absent 300 ms, Linux; 1.5 s, Windows — the watch stopped). So it is checked
+    //    DEAD_AFTER_FAILURES times, one fallback interval apart — the polled path's own tolerance — before it is dead.
+    for (let check = 1; ; check += 1) {
+      try {
+        await fileHandle.getFile();
+        break;
+      } catch (err) {
+        if (check >= DEAD_AFTER_FAILURES) {
+          dead(reason, `${detail}; the file is no longer readable: ${String(err)}`);
+          return;
+        }
+      }
+      await new Promise<void>((r) => setTimeout(r, fallbackIntervalMs));
+      if (!running) return;
     }
     if (!running) return;
 

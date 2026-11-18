@@ -2,9 +2,19 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import type { BrowserCommand } from 'vitest/node';
 import type { Page, Download } from 'playwright';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, appendFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  appendFileSync,
+  renameSync,
+  unlinkSync,
+  statSync,
+  utimesSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // ── Reduced-motion media emulation for the browser project (task 3.3) ──────────
@@ -338,7 +348,8 @@ const diskFixture: BrowserCommand<
     appendFileSync(target as string, text ?? '', 'utf8');
     return readFileSync(target as string, 'utf8').length;
   }
-  rmSync(target as string, { recursive: true, force: true });
+  // Retried: on Windows a folder Chromium still holds a handle on (a drop, a watch) refuses removal for a moment (EPERM).
+  rmSync(target as string, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   return true;
 };
 
@@ -355,6 +366,70 @@ const setInputFromDisk: BrowserCommand<[selector: string, paths: string | string
   } catch (err) {
     console.warn(`[setInputFromDisk] ${selector}: first attempt failed, retrying once: ${String(err)}`);
     await ctx.iframe.locator(selector).setInputFiles(paths, { timeout: 10_000 });
+  }
+  return true;
+};
+
+// ── Save styles on a real disk file, for the atomic-save watch tests (0.1.2, the 2026-11-18 feedback) ────────
+// Three ways an editor or an agent saves a file, done by the OS on a real folder (the test cannot write to disk):
+//   'in-place'      — truncate and write the same file (same inode);
+//   'rename'        — write a temp file IN THE SAME FOLDER, then rename it over the target (the atomic save);
+//   'delete-create' — unlink the target, then create it anew (`gapMs` later; 0 = at once).
+// `keepMtime` sets the new file's mtime to the OLD file's mtime, so a test can give it the same size AND the same
+// modified time as the version it replaces: a detector keyed on either would miss the change. Returns both stats so
+// the test can assert the fixture really has the shape it claims.
+interface DiskSaveResult {
+  before: { size: number; mtimeMs: number; ino: number };
+  after: { size: number; mtimeMs: number; ino: number };
+}
+
+const diskSave: BrowserCommand<
+  [path: string, text: string, style: 'in-place' | 'rename' | 'delete-create', keepMtime?: boolean, gapMs?: number]
+> = async (_ctx, path, text, style, keepMtime = false, gapMs = 0): Promise<DiskSaveResult> => {
+  const old = statSync(path);
+  const shape = (s: { size: number | bigint; mtimeMs: number | bigint; ino: number | bigint }) => ({ size: Number(s.size), mtimeMs: Number(s.mtimeMs), ino: Number(s.ino) });
+  const pin = (p: string) => {
+    if (keepMtime) utimesSync(p, old.atimeMs / 1000, old.mtimeMs / 1000);
+  };
+  if (style === 'in-place') {
+    writeFileSync(path, text, 'utf8');
+    pin(path);
+  } else if (style === 'rename') {
+    const tmp = join(dirname(path), `.${basename(path)}.${process.pid}.tmp`);
+    writeFileSync(tmp, text, 'utf8');
+    pin(tmp);
+    renameSync(tmp, path);
+  } else {
+    unlinkSync(path);
+    // `gapMs`: how long the file is absent — an agent that deletes and then writes is not instantaneous.
+    if (gapMs > 0) await new Promise<void>((r) => setTimeout(r, gapMs));
+    writeFileSync(path, text, 'utf8');
+    pin(path);
+  }
+  return { before: shape(old), after: shape(statSync(path)) };
+};
+
+// ── A REAL Chromium folder drop of a real disk folder (0.1.2, the atomic-save tests) ──────────────────────────
+// The OS drag gesture cannot be driven, but Chromium's DevTools protocol can dispatch a drop whose DragData carries
+// FILE PATHS (`Input.dispatchDragEvent`, `data.files`). The page then gets a genuine drop: `getAsFileSystemHandle()`
+// yields a real `FileSystemDirectoryHandle` on the real disk folder — the same handle `showDirectoryPicker` returns,
+// and the one route to a local-disk handle with no human (the picker itself is refused under CDP interception:
+// "Intercepted by Page.setInterceptFileChooserDialog()", measured 2026-11-18). CHROMIUM ONLY: the command throws on
+// any other engine. The drop lands at the centre of `selector` in the test frame (Playwright's bounding box is in
+// main-frame coordinates, which is what CDP wants).
+const chromiumDropFolder: BrowserCommand<[selector: string, dir: string]> = async (ctx, selector, dir) => {
+  const box = await ctx.iframe.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`chromiumDropFolder: ${selector} has no box`);
+  const cdp = await ctx.page.context().newCDPSession(ctx.page);
+  try {
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const data = { items: [], files: [dir], dragOperationsMask: 1 };
+    for (const type of ['dragEnter', 'dragOver', 'drop'] as const) {
+      await cdp.send('Input.dispatchDragEvent', { type, x, y, data });
+    }
+  } finally {
+    await cdp.detach();
   }
   return true;
 };
@@ -499,6 +574,8 @@ export default defineConfig({
               collectExportDownload,
               diskFixture,
               setInputFromDisk,
+              diskSave,
+              chromiumDropFolder,
             },
             instances: [
               { browser: 'chromium' },

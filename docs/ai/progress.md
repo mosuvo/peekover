@@ -1,7 +1,7 @@
 # Progress — Peekover
 *The file every session reads first. Keep the "Now" section honest.*
 
-*Updated: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
+*Updated: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
 
 > **Closed-milestone narrative lives in [`progress-archive.md`](progress-archive.md).** This file is the
 > working set: what is true today, what is next, what is carried, and the current numbers. If you want the
@@ -10,6 +10,17 @@
 > milestones · Baselines).**
 
 ## Now (start here)
+
+**0.1.2: WATCH ACROSS SAVE STYLES, 2026-11-18 (post-launch feedback; `decisions.md`, "0.1.2: WATCH ACROSS SAVE
+STYLES").** Committed on `main`, not pushed. `tests/browser/watchAtomicSave.browser.test.ts` (a real disk folder; in
+place, renamed over, delete-create at once and after 300 ms / 1.5 s, same size and mtime second; both engines) and
+`scripts/watch-atomic-content.ts` (the `file://` tab, built extension, Chromium). One defect, fixed red-first: the
+Chromium observer path stopped watching when a delete-create left the file absent at the `disappeared` record.
+Measured on Windows and on Linux in the Playwright Docker image, **not yet in CI** (it runs on the next push).
+**Waiting on the human:** (1) the CHANGELOG line, proposed for 0.1.2 "Fixed", not yet in CHANGELOG.md (each line
+needs a ledger row, and the 0.1.2 wording is one approval): "On the app page in Chromium-based browsers, watching no
+longer stops when a file is deleted and written again a moment later."; (2) whether CI should run
+`scripts/watch-atomic-content.ts` (it needs `pnpm build` before it, so the job order in `ci.yml` would change).
 
 **0.1.2 PHASE B, 2026-11-16 (Phase A approved; `decisions.md`, "0.1.2 PHASE A APPROVED").** Committed on `main`, not
 pushed: B1 actions on Node 24 (`c97bb85`), B2 the two flakes (`2264259`), B3 the setup guide with `options_ui`
