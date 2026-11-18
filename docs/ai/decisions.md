@@ -18,8 +18,8 @@
   - **AMO 0.1.2 texts, drafted (GO-LIVE, Later releases):** Firefox-relevant version notes (the Chromium-only watch fix
     left out) and reviewer notes naming the `options_ui` key (not a permission), the build steps, hash placeholders for
     the release's SHA256SUMS. addons-linter 10.15.0 on the local 0.1.2 Firefox zip: 0 errors, 0 notices, 17 warnings
-    (4 DANGEROUS_EVAL, 13 UNSAFE_VAR_ASSIGNMENT), per file the same as the 0.1.1 reviewer note. Waiting: the human's
-    approval of both texts.
+    (4 DANGEROUS_EVAL, 13 UNSAFE_VAR_ASSIGNMENT), per file the same as the 0.1.1 reviewer note. APPROVED by the human
+    2026-11-18 (both texts, as drafted).
 
 - **2026-11-18 · HUMAN RULING: the 0.1.2 CHANGELOG uses the approved 2026-11-16 draft; the site waits for both stores.**
   CHANGELOG `## 0.1.2 - Unreleased` gains the full Added / Changed draft from Phase B, word for word (the sidebar, Try it,
