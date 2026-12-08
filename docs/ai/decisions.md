@@ -29,7 +29,9 @@
     shown."; "The "Stored data" panel on the app page lists everything Peekover holds."), the repro kit's guide and
     Watch lines; ledger rows 362, 363, 690, 729 withdrawn, 738–741 added. The CHANGELOG "Changed" line is drafted for
     the human's approval, not yet written. GO-LIVE notes the AMO privacy-policy re-paste and the AMO notes' UI lines.
-  - **Revisit when:** the human approves the copy (CHANGELOG line, the four new ledger sentences); the AMO 0.1.2 texts.
+  - **Copy APPROVED by the human 2026-12-08 ("Approve both"):** the CHANGELOG "Changed" line, written to `CHANGELOG.md`
+    with its ledger rows 742–743 (truthPins fired red with row 743 removed), and ledger sentences 738–741 as written.
+  - **Revisit when:** the AMO 0.1.2 texts (the privacy policy re-paste, the notes' UI lines).
 
 - **2026-12-08 · 0.1.2 UI TEXT REDUCTION: THE DESIGN PROPOSED, AWAITING THE HUMAN'S APPROVAL (no product change).**
   - **What was done:** an inventory of every visible label and notice on the app page, the tab reader, the toolbar, the

@@ -16,8 +16,9 @@ WITHDRAWN").** The human withdrew `v0.1.2` (on `aa9bed1`) before anything was pu
 cancelled at the Chrome upload approval; draft release and tag deleted. UI changes join 0.1.2 so it ships as one
 release; the CHANGELOG heading is "Unreleased" again. **Design D1–D7 APPROVED by the human 2026-12-08 and BUILT**
 (`decisions.md`, "HUMAN APPROVAL: the 0.1.2 UI text design"; `specs/0.1.2-ui-text/mini.md`); committed on `main`, not
-pushed. **Waiting on the human:** the copy (the CHANGELOG "Changed" line, drafted; ledger rows 738–741), then push, CI,
-the hand check, GO-LIVE 5.0, and the AMO texts re-read (privacy policy re-paste, the notes' UI lines) before re-tagging.
+pushed (`2f9ed67`). The copy approved the same day: the CHANGELOG "Changed" line (ledger rows 742–743) and rows
+738–741. **Waiting on the human:** push, CI, the hand check, GO-LIVE 5.0, and the AMO texts re-read (privacy policy
+re-paste, the notes' UI lines) before re-tagging.
 
 **0.1.2: DOMPURIFY 3.5.1, 2026-12-08 (`decisions.md`, "0.1.2: `dompurify` 3.4.17 → 3.5.1" and "CI AND SUPPLY CHAIN
 GREEN").** Two published DOMPurify advisories turned Supply chain red; neither reached Peekover (no `SAFE_FOR_TEMPLATES`,

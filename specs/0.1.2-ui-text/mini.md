@@ -1,5 +1,5 @@
 # 0.1.2 UI text reduction — mini-spec (Gear 2)
-**Status:** built (design D1–D7 approved by the human 2026-12-08; full Verify green 2026-12-08; the copy awaits the human)      **Date:** 2026-12-08
+**Status:** built (design D1–D7 approved by the human 2026-12-08; full Verify green 2026-12-08; the copy approved 2026-12-08)      **Date:** 2026-12-08
 
 ## What & why (3 sentences max)
 A user found the app page wordy. The approved design keeps words on the core actions and turns the less-used

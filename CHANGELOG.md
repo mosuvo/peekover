@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The setup guide is a full page with larger text, a clear status at the top, steps for your browser only, and drawings of where the setting is.
+- The app page's toolbar is quieter: Theme and Code theme are one Appearance menu; Stored data, Export and the setup guide are icons with tooltips; the footer shows the network state as an icon, and "Network used" still appears in words. Watching a file no longer shows a one-time note; the Stored data panel says it.
 
 ### Fixed
 
