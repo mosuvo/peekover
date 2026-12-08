@@ -1,6 +1,18 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · 0.1.2 RE-CUT READY TO TAG: hand check PASSED, CI and Supply chain green on `3c8a4ed`, GO-LIVE 5.0
+  12 / 12 on the rerun.**
+  - **The human's hand check** of the icon toolbar, in Chrome and Firefox: tooltips on all four icons, keyboard focus
+    and Enter, the Appearance menu (theme and code theme), the footer switching to "Network used" after a remote image
+    was loaded, Watch → "Watching", the phone-width layout. PASSED.
+  - **5.0:** the first run crashed with `EPERM` on a rename (a Windows file lock in the harness's own OS-side rename);
+    the rerun passed all 12 cells. Queued for 0.1.3: retry that rename on `EPERM` / `EBUSY`.
+  - **Done with it:** CHANGELOG dated `## 0.1.2 - 2026-12-08`; the AMO 0.1.2 version notes gained the approved
+    UI-change line (the human's instruction). The reviewer notes are unchanged: addons-linter 10.15.0 re-run on the
+    package with the UI change gives the same 0 errors, 0 notices, 17 warnings (4 eval, 13 innerHTML) in the same files.
+  - **Revisit when:** the tag (5.1) and the AMO submission.
+
 - **2026-12-08 · HUMAN APPROVAL: the 0.1.2 UI text design, D1–D7, as proposed ("Approve D1–D7"); built
   (`specs/0.1.2-ui-text/mini.md`).**
   - **Built:** D1 one Appearance control (`src/app/appearanceControl.ts`: Theme as Auto · Light · Dark, the shared

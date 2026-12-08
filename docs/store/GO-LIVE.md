@@ -608,6 +608,14 @@ retired.*
 
 *From 0.1.1 on: one note per release, with the same evidence as 5.1–5.5 and 10.2.*
 
+- **0.1.2 re-cut, before tagging · 2026-12-08 · the human, recorded by CC:** on `3c8a4ed` (the UI text design and its
+  approved copy, on top of DOMPurify 3.5.1). **Hand check PASSED** in Chrome and Firefox: the tooltips on all four
+  icons, keyboard focus and Enter, the Appearance menu (theme and code theme), the footer switching to "Network used"
+  after loading a remote image, Watch → "Watching", and the phone-width layout. **CI and Supply chain green on
+  `3c8a4ed`.** **5.0:** the first run crashed with `EPERM` on a rename, a Windows file lock in the test harness's own
+  OS-side rename (not Peekover); the rerun passed all 12 cells (`all cells passed`). Hardening the harness against
+  that lock is in the 0.1.3 queue (`progress.md`). CHANGELOG dated `## 0.1.2 - 2026-12-08`. Next: 5.1, the tag, on
+  this commit or a docs-only descendant of it.
 - **0.1.2 tag WITHDRAWN · 2026-12-08 · the human, before anything was published.** `v0.1.2` was pushed on `aa9bed1`;
   Release run 47974607693 built (`REPRODUCIBLE`), attested and drafted, then was cancelled while **Upload to the Chrome
   Web Store and submit for review** still waited for approval (10.2), so nothing reached a store. The draft release and
@@ -621,16 +629,17 @@ retired.*
 - **0.1.2 UI text (design D1–D7 approved 2026-12-08; `specs/0.1.2-ui-text/mini.md`) — what it adds to the release:**
   PRIVACY.md changed (one mark, not two; the panel lists everything), so with the 0.1.2 submission paste the updated
   PRIVACY.md into AMO's Privacy policy field (7.2), and the site's privacy page carries the same change at 8.6. The
-  AMO 0.1.2 version notes and the reviewer notes' "What changed" need the UI lines once the CHANGELOG line is approved.
+  AMO 0.1.2 version notes carry the approved CHANGELOG line (2026-12-08, below); the reviewer notes are unchanged.
   The store screenshots (8.5), already postponed until after 0.1.2, are retaken on the new toolbar.
 
-- **0.1.2 to AMO (7.2 for a new version) · texts approved by the human 2026-11-18; the reviewer notes' "What changed" and "Validator warnings" paragraphs amended 2026-12-08 for the DOMPurify 3.5.1 update and approved by the human the same day, and the CHANGELOG Security line added to the version notes (human, 2026-12-08); not yet submitted:** upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1; re-run 2026-12-08 on the package rebuilt with DOMPurify 3.5.1: the same 0 / 0 / 17, at the same files and lines, only the chunks' hashed names differ). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
+- **0.1.2 to AMO (7.2 for a new version) · texts approved by the human 2026-11-18; the reviewer notes' "What changed" and "Validator warnings" paragraphs amended 2026-12-08 for the DOMPurify 3.5.1 update and approved by the human the same day, and the CHANGELOG Security line added to the version notes (human, 2026-12-08); the approved UI-change line (CHANGELOG, Changed) added to the version notes (human, 2026-12-08); not yet submitted:** upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1; re-run 2026-12-08 on the package rebuilt with DOMPurify 3.5.1: the same 0 / 0 / 17, at the same files and lines, only the chunks' hashed names differ; re-run 2026-12-08 on the package with the UI text change: again 0 / 0 / 17, 4 eval and 13 innerHTML, in the same files). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
   - **Version notes (public):**
     ```
     - On the app page in a wide window, a round button on the edge of the file sidebar hides it and shows it again, and Peekover remembers your choice.
     - The setup guide has a "Try it" section with a button that opens a sample markdown file that comes with Peekover.
     - In Firefox, the setup guide's "Open the Add-ons Manager" button opens Peekover's page in the Add-ons Manager.
     - The setup guide is a full page with larger text, a clear status at the top, steps for your browser only, and drawings of where the setting is.
+    - The app page's toolbar is quieter: Theme and Code theme are one Appearance menu; Stored data, Export and the setup guide are icons with tooltips; the footer shows the network state as an icon, and "Network used" still appears in words. Watching a file no longer shows a one-time note; the Stored data panel says it.
     - Updated DOMPurify, the library that cleans every rendered page, to 3.5.1 for two published advisories. They affect an option Peekover doesn't use, so earlier versions were not at risk.
     ```
   - **Notes for reviewers:**

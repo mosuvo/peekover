@@ -1,7 +1,7 @@
 # Progress — Peekover
 *The file every session reads first. Keep the "Now" section honest.*
 
-*Updated: 2026-12-08 (0.1.2 UI text D1–D7 approved and built. Earlier the same day: 0.1.2 tag withdrawn; UI text design proposed. DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
+*Updated: 2026-12-08 (0.1.2 re-cut ready to tag: hand check passed, CI green, 5.0 12 / 12, CHANGELOG dated, AMO notes updated. Earlier the same day: 0.1.2 UI text D1–D7 approved and built. Earlier the same day: 0.1.2 tag withdrawn; UI text design proposed. DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
 
 > **Closed-milestone narrative lives in [`progress-archive.md`](progress-archive.md).** This file is the
 > working set: what is true today, what is next, what is carried, and the current numbers. If you want the
@@ -17,8 +17,11 @@ cancelled at the Chrome upload approval; draft release and tag deleted. UI chang
 release; the CHANGELOG heading is "Unreleased" again. **Design D1–D7 APPROVED by the human 2026-12-08 and BUILT**
 (`decisions.md`, "HUMAN APPROVAL: the 0.1.2 UI text design"; `specs/0.1.2-ui-text/mini.md`); committed on `main`, not
 pushed (`2f9ed67`). The copy approved the same day: the CHANGELOG "Changed" line (ledger rows 742–743) and rows
-738–741. **Waiting on the human:** push, CI, the hand check, GO-LIVE 5.0, and the AMO texts re-read (privacy policy
-re-paste, the notes' UI lines) before re-tagging.
+738–741 (`3c8a4ed`). **On `3c8a4ed`: CI and Supply chain green; the human's hand check PASSED in Chrome and Firefox;
+GO-LIVE 5.0 passed 12 / 12 on its rerun** (the first run hit a Windows `EPERM` in the harness's rename). CHANGELOG
+dated `## 0.1.2 - 2026-12-08`; the AMO version notes carry the UI line (GO-LIVE, "0.1.2 to AMO"). **Waiting on the
+human:** push, the tag (5.1) and the release; then AMO with the updated PRIVACY.md in the privacy policy box; after
+both stores serve 0.1.2, GO-LIVE 8.6 and the screenshot retakes (8.5).
 
 **0.1.2: DOMPURIFY 3.5.1, 2026-12-08 (`decisions.md`, "0.1.2: `dompurify` 3.4.17 → 3.5.1" and "CI AND SUPPLY CHAIN
 GREEN").** Two published DOMPurify advisories turned Supply chain red; neither reached Peekover (no `SAFE_FOR_TEMPLATES`,
@@ -140,6 +143,10 @@ sources zip 6,637,123 B · lint 0 · unit 1,779 · browser 2,819 passed / 83 ski
   dropped and its pin buttons as icons; the table tools (Filter as a placeholder with × inside, one Copy menu); the
   code-block tools (Line numbers, Wrap, Copy) as icons; the Export panel's Unicode glyphs as drawn icons. Same rules
   as 0.1.2's (`specs/0.1.2-ui-text/mini.md`): inline SVG, tooltip, accessible name, keyboard focus, 3:1 both themes.
+
+- **Retry the harness's OS-side rename on `EPERM` / `EBUSY`** (GO-LIVE 5.0, 2026-12-08): the first 5.0 run on
+  `3c8a4ed` crashed with `EPERM` on a rename, a Windows file lock, in the test harness (`scripts/watch-atomic-content.ts`),
+  not in Peekover; the rerun passed 12 / 12. A short bounded retry on those two codes, harness only.
 
 ### Later (recorded, not planned)
 
