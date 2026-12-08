@@ -8,8 +8,14 @@
     `file://` has no Watch control). The 0.1.1 images are kept in `D:\Dev\peekover-keep\screenshots-0.1.1\`; an upload
     folder with `captions.txt` is in `D:\Dev\peekover-keep\upload-0.1.2\`. The AMO descriptions need no change.
   - **Also recorded:** the AMO 0.1.2 reviewer notes as pasted (GO-LIVE, "0.1.2 to AMO").
-  - **Open:** the human uploads both sets; `site/og-image.png` still shows the old toolbar (a re-render from the new
-    `chrome-1` proposed; its compositing script was never committed); `edge-1…6` stay 0.1.1 (Edge deferred).
+  - **Open:** the human uploads both sets; `edge-1…6` stay 0.1.1 (Edge deferred).
+  - **`site/og-image.png` re-rendered from the new `chrome-1` (the human: "Yes, rebuild it"):** the compositor (never
+    committed) was recovered from session `989f1e41…`'s transcript, with its one later layout edit. Its control, the
+    same source over the 0.1.1 `chrome-1`, rendered byte-identical to the old image (md5 `0813c9f3…`), so the source is
+    the one that made it. Same layout and crop: "Watch this file", "Theme: Auto" and "Code theme:" are gone; the crop
+    shows "Watch · Compare · Read / Edit / Raw" (the icons sit right of the crop's edge). 1200×630, 148,569 B;
+    `tests/socialPreview.test.ts` green; the alt text stays true. The compositor is kept in
+    `D:\Dev\peekover-keep\og-image\`. Live with the next site deploy (GO-LIVE 3.2).
 
 - **2026-12-08 · v0.1.2 RELEASED: GitHub (Latest), Chrome Web Store (published, Public), AMO (approved, Listed);
   the site redeployed (8.6).**

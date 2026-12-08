@@ -621,7 +621,8 @@ retired.*
   `firefox\` (`1-…png` to `5-…png` in upload order; `firefox\captions.txt`, each description beside its file). The
   five AMO descriptions (`docs/store/firefox.md`) still describe their new images; no change. `edge-1…6` stay the
   0.1.1 images (Edge is deferred with 7.3). `tests/storeScreenshots.test.ts` and `tests/truthPins.test.ts` green.
-  **Still the human's:** upload both sets in the stores' dashboards.
+  **Still the human's:** upload both sets in the stores' dashboards. `site/og-image.png` was re-rendered from the new
+  `chrome-1` the same day (`decisions.md`, "GO-LIVE 8.5"); it goes live with the next site deploy (3.2).
 - **v0.1.2 RELEASED · 2026-12-08 · the human, checked by CC with `gh`:** tag `v0.1.2` on `a7538fd`. Release run #7
   (48002704107): **Build, test and package**, **Attest the release files**, **Create the draft release** and **Upload
   to the Chrome Web Store and submit for review** all `success`. The human verified the downloaded files:
