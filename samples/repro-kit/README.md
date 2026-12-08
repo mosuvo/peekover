@@ -92,7 +92,7 @@ printf 'Third save.\n' >> 2-watch.md
 Add-Content 2-watch.md 'Third save.'
 ```
 
-You should see: within a few seconds, "Third save." under "Second save.", and the control still says "Watching".
+You should see: within a few seconds, "Third save." after "Second save.", and the control still says "Watching".
 
 If the page doesn't change, or a message says Peekover stopped watching, note the step and the message.
 
