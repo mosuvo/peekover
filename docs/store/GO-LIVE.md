@@ -610,6 +610,18 @@ retired.*
 
 *From 0.1.1 on: one note per release, with the same evidence as 5.1–5.5 and 10.2.*
 
+- **8.5 · the store screenshots retaken for 0.1.2 · 2026-12-08 · CC, the human reviewed and approved the images ("Yes, commit"):** from the released build
+  (`.output` rebuilt at HEAD; its Chrome and Firefox zips are byte-identical to the v0.1.2 release's, `5397bf1b…` and
+  `8b925074…`), by `scripts/capture-screenshots.ts` (24 / 24 at 1280×800, both engines, the sample folder only) into
+  `D:\Dev\peekover-keep\shots\0.1.2-store\`. The same five scenes in the same order as the 0.1.1 sets: Chrome 01, 10,
+  08, 03, 06; AMO 13, 22, 20, 15, 18. They show the icon toolbar and the footer's network icon. Copied over
+  `docs/store/assets/chrome-1…5` and `amo-1…5`; `amo-5` (the Firefox tab reader on `file://`, which has no Watch
+  control) came out byte-identical to the old one. The 0.1.1 images (and `site/og-image.png`) are kept in
+  `D:\Dev\peekover-keep\screenshots-0.1.1\`. Upload folder: `D:\Dev\peekover-keep\upload-0.1.2\chrome\` and
+  `firefox\` (`1-…png` to `5-…png` in upload order; `firefox\captions.txt`, each description beside its file). The
+  five AMO descriptions (`docs/store/firefox.md`) still describe their new images; no change. `edge-1…6` stay the
+  0.1.1 images (Edge is deferred with 7.3). `tests/storeScreenshots.test.ts` and `tests/truthPins.test.ts` green.
+  **Still the human's:** upload both sets in the stores' dashboards.
 - **v0.1.2 RELEASED · 2026-12-08 · the human, checked by CC with `gh`:** tag `v0.1.2` on `a7538fd`. Release run #7
   (48002704107): **Build, test and package**, **Attest the release files**, **Create the draft release** and **Upload
   to the Chrome Web Store and submit for review** all `success`. The human verified the downloaded files:
@@ -647,7 +659,7 @@ retired.*
   AMO 0.1.2 version notes carry the approved CHANGELOG line (2026-12-08, below); the reviewer notes are unchanged.
   The store screenshots (8.5), already postponed until after 0.1.2, are retaken on the new toolbar.
 
-- **0.1.2 to AMO (7.2 for a new version) · texts approved by the human 2026-11-18; the reviewer notes' "What changed" and "Validator warnings" paragraphs amended 2026-12-08 for the DOMPurify 3.5.1 update and approved by the human the same day, and the CHANGELOG Security line added to the version notes (human, 2026-12-08); the approved UI-change line (CHANGELOG, Changed) added to the version notes (human, 2026-12-08); SUBMITTED 2026-12-08 with SHORTENED reviewer notes (the text below is over AMO's 3,000-character limit), approved the same day (previous note). **The reviewer notes as pasted: NOT YET RECORDED: the human's copy is needed.** upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1; re-run 2026-12-08 on the package rebuilt with DOMPurify 3.5.1: the same 0 / 0 / 17, at the same files and lines, only the chunks' hashed names differ; re-run 2026-12-08 on the package with the UI text change: again 0 / 0 / 17, 4 eval and 13 innerHTML, in the same files). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
+- **0.1.2 to AMO (7.2 for a new version) · texts approved by the human 2026-11-18; the reviewer notes' "What changed" and "Validator warnings" paragraphs amended 2026-12-08 for the DOMPurify 3.5.1 update and approved by the human the same day, and the CHANGELOG Security line added to the version notes (human, 2026-12-08); the approved UI-change line (CHANGELOG, Changed) added to the version notes (human, 2026-12-08); SUBMITTED 2026-12-08 with SHORTENED reviewer notes (the text below is over AMO's 3,000-character limit), approved the same day (previous note). **The reviewer notes as pasted** are recorded after the approved text below ("AS PASTED"); the approved text stays as the long form. upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1; re-run 2026-12-08 on the package rebuilt with DOMPurify 3.5.1: the same 0 / 0 / 17, at the same files and lines, only the chunks' hashed names differ; re-run 2026-12-08 on the package with the UI text change: again 0 / 0 / 17, 4 eval and 13 innerHTML, in the same files). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
   - **Version notes (public):**
     ```
     - On the app page in a wide window, a round button on the edge of the file sidebar hides it and shows it again, and Peekover remembers your choice.
@@ -677,6 +689,27 @@ retired.*
     Validator warnings: a local run of addons-linter 10.15.0 on this package (with DOMPurify 3.5.1) gives 0 errors and 17 warnings, the same 17 as 0.1.1, in the same files; the counts will be confirmed against this upload's validation report.
     - "The Function constructor is eval" (4): all in library code, lodash's global-object check `freeGlobal || freeSelf || Function('return this')()`, bundled in the Mermaid chunks (dagre's graphlib, cytoscape, and two lodash-es copies in Mermaid's parser chunk). The Function branch is never called: on app.html the earlier operands already return the global object. If it were reached, the extension's MV3 content security policy (no 'unsafe-eval') would block it.
     - "Unsafe assignment to innerHTML" (13): 5 in Peekover's own code, each writing DOMPurify's output into an inert <template> of a separate document, never into a live element (the reader, diagrams, math, the diff view); 2 in DOMPurify itself (its document fallback, used only when DOMParser fails); 6 in Mermaid and d3, which load only on the extension's own page, app.html, with Mermaid set to securityLevel "strict", and whose SVG output then goes through DOMPurify before it is shown. The content script carries only Peekover's own sites and DOMPurify's. The new setup-guide code adds none.
+    ```
+  - **Notes for reviewers, AS PASTED on AMO 2026-12-08 (the human's shortened version, under the field's 3,000-character limit; this is the text AMO holds):**
+    ```
+    Peekover 0.1.2. Source code: peekover-0.1.2-sources.zip, uploaded with this version.
+
+    Build steps: SOURCE_CODE_REVIEW.md at the root of the sources zip (Node 22, pnpm 10.33.0, x64). In the folder that holds package.json:
+      npx --yes pnpm@10.33.0 install --frozen-lockfile
+      npx --yes pnpm@10.33.0 zip -b firefox
+    .output/peekover-0.1.2-firefox.zip is then byte-identical to the uploaded package.
+
+    SHA-256 (SHA256SUMS in https://github.com/mosuvo/peekover/releases/tag/v0.1.2):
+      8b925074780894dafa0c3ee6ee2bd1033eba16c538dbd0a17cfcbae94de9f3ef  peekover-0.1.2-firefox.zip
+      88bb1e88afa43948cb8b92e83f1262bab65e0a84323939db2eecf44cf56fb014  peekover-0.1.2-sources.zip
+
+    Manifest change: one new key, options_ui: { "page": "onboarding.html?embedded", "open_in_tab": false }. Not a permission: permissions stay [] and content-script matches are unchanged. It lets the setup guide's "Open the Add-ons Manager" button call runtime.openOptionsPage() (Firefox refuses tabs.create for about:addons). The Options tab shows the packaged setup guide, with no network access.
+
+    What changed since 0.1.1: a full-page setup guide with inline SVG drawings (DOM calls, no HTML parsing) and a "Try it" button that opens a bundled sample file (no request, nothing stored); a button to hide the file sidebar, its state kept in the add-on's IndexedDB; toolbar icons in place of some text labels. One dependency changed: DOMPurify 3.4.17 to 3.5.1, for advisories GHSA-hrxw-jjj6-2g2j and GHSA-qm7q-q8h9-jg8q. Both concern SAFE_FOR_TEMPLATES, which Peekover does not use. No other dependency changed. The sources zip also leaves out two local-only folders (.local/, video/), not part of the build.
+
+    Validator: 0 errors, 17 warnings, the same as 0.1.1 in the same files.
+    - "Function constructor is eval" (4): library code only, lodash's global-object check `freeGlobal || freeSelf || Function('return this')()` in the Mermaid chunks. Never reached on app.html, and the CSP (no 'unsafe-eval') would block it.
+    - "Unsafe assignment to innerHTML" (13): 5 in Peekover, each writing DOMPurify output into an inert <template> of a separate document, never a live element; 2 in DOMPurify itself (its fallback when DOMParser fails); 6 in Mermaid and d3, loaded only on app.html with securityLevel "strict", their SVG sanitized by DOMPurify before display.
     ```
 
 - **0.1.1 approved in both stores · recorded 2026-11-16 · the human:** **Chrome Web Store:** Google approved and published 0.1.1 (by 2026-11-16; auto-publish on, 10.2). **AMO:** approved 0.1.1 on Sun 2026-11-15, 8:46 PM local, "tentatively approved" (the same wording as 0.1.0's; a human review may still follow). The local 0.1.1 download folder (`C:\Users\User\peekover-v0.1.1\`) is deleted. The store screenshot retakes (Chrome and AMO, 8.5) are **postponed until after 0.1.2**, whose sidebar and setup-guide changes alter the UI again. Not recorded: the comparison of AMO's 0.1.1 validation report with the 17 warnings (previous note).

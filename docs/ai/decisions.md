@@ -1,6 +1,16 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · GO-LIVE 8.5: THE STORE SCREENSHOTS RETAKEN FOR 0.1.2, approved by the human ("Yes, commit").**
+  - **What:** `docs/store/assets/chrome-1…5` and `amo-1…5` re-captured from the released build (its zips byte-identical
+    to the release's) by `scripts/capture-screenshots.ts`, the same five scenes in the same order, 1280×800, sample
+    content only; they show the icon toolbar and footer. `amo-5` came out byte-identical (the Firefox tab reader on
+    `file://` has no Watch control). The 0.1.1 images are kept in `D:\Dev\peekover-keep\screenshots-0.1.1\`; an upload
+    folder with `captions.txt` is in `D:\Dev\peekover-keep\upload-0.1.2\`. The AMO descriptions need no change.
+  - **Also recorded:** the AMO 0.1.2 reviewer notes as pasted (GO-LIVE, "0.1.2 to AMO").
+  - **Open:** the human uploads both sets; `site/og-image.png` still shows the old toolbar (a re-render from the new
+    `chrome-1` proposed; its compositing script was never committed); `edge-1…6` stay 0.1.1 (Edge deferred).
+
 - **2026-12-08 · v0.1.2 RELEASED: GitHub (Latest), Chrome Web Store (published, Public), AMO (approved, Listed);
   the site redeployed (8.6).**
   - **Evidence:** tag `v0.1.2` on `a7538fd`; Release run #7 (48002704107), all four jobs `success`; the human's

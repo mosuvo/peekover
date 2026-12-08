@@ -17,8 +17,9 @@ published as Latest. Chrome Web Store: uploaded by the release job after the hum
 AMO: submitted with the sources zip and shortened reviewer notes (AMO's 3,000-character limit), approved the same day,
 Listed Version 0.1.2; the privacy policy updated to the 0.1.2 PRIVACY.md. GO-LIVE 8.6 done: the site redeployed
 (Pages run #8, 48005457455, on `a7538fd`); the live privacy page says "as of version 0.1.2". **Every 0.1.2 item
-below is DONE.** **Next:** retake the store screenshots for the new toolbar (GO-LIVE 8.5, Chrome and AMO), then the
-0.1.3 queue (Up next).
+below is DONE.** **8.5, 2026-12-08:** the store screenshots retaken for the new toolbar and committed (`decisions.md`,
+"GO-LIVE 8.5"); **the human uploads them** from `D:\Dev\peekover-keep\upload-0.1.2\`. Open: `site/og-image.png` still
+shows the old toolbar (a re-render proposed). **Next:** the 0.1.3 queue (Up next).
 
 **0.1.2 RE-OPENED, 2026-12-08: THE TAG WAS WITHDRAWN; UI TEXT REDUCTION, DESIGN ROUND (`decisions.md`, "v0.1.2 tag
 WITHDRAWN").** The human withdrew `v0.1.2` (on `aa9bed1`) before anything was published: Release run 47974607693
