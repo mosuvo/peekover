@@ -1,6 +1,16 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · 0.1.2: CI AND SUPPLY CHAIN GREEN on `047372c`; HAND CHECK OF THE DOMPURIFY 3.5.1 BUILD PASSED (the
+  human); the CHANGELOG dated.**
+  - **CI** run 47972354359 (`verify`, `reproducible`: success) and **Supply chain** run 47972354522 (Dependency audit,
+    OSV scanner, SBOM, No remote code: success), both on `047372c`, the first green Supply chain since the DOMPurify
+    advisories (runs 47896119108, 47959390565, 47961743623 were red). Read with `gh run view`.
+  - **Hand check PASSED 2026-12-08** (the human, the built 0.1.2 with DOMPurify 3.5.1).
+  - **The CHANGELOG heading** is `## 0.1.2 - 2026-12-08` (the human's instruction).
+  - **Queued for 0.1.3** (`progress.md`, "0.1.3 queue"): lock Mermaid's `dompurifyConfig` against `%%{init}%%`;
+    Dependabot #11.
+
 - **2026-12-08 · 0.1.2: `dompurify` 3.4.17 → 3.5.1 (two advisories), before the tag; the repro-kit walk.**
   - **Why:** Supply chain red on `main` (run 47959390565 and the scheduled run before it): `pnpm audit --prod` flags
     GHSA-hrxw-jjj6-2g2j (HIGH, `< 3.5.0`) and GHSA-qm7q-q8h9-jg8q (MODERATE, `< 3.4.18`), both `SAFE_FOR_TEMPLATES`

@@ -1,7 +1,7 @@
 # Progress — Peekover
 *The file every session reads first. Keep the "Now" section honest.*
 
-*Updated: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
+*Updated: 2026-12-08 (DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
 
 > **Closed-milestone narrative lives in [`progress-archive.md`](progress-archive.md).** This file is the
 > working set: what is true today, what is next, what is carried, and the current numbers. If you want the
@@ -10,6 +10,14 @@
 > milestones · Baselines).**
 
 ## Now (start here)
+
+**0.1.2: DOMPURIFY 3.5.1, 2026-12-08 (`decisions.md`, "0.1.2: `dompurify` 3.4.17 → 3.5.1" and "CI AND SUPPLY CHAIN
+GREEN").** Two published DOMPurify advisories turned Supply chain red; neither reached Peekover (no `SAFE_FOR_TEMPLATES`,
+no template engine). `dompurify` 3.5.1 (`bd32478`), the CHANGELOG Security line and its ledger rows 736–737
+(`0a18d49`), the AMO version and reviewer notes amended and approved (`047372c`). **CI and Supply chain green on
+`047372c`; the human's hand check of that build PASSED 2026-12-08.** GO-LIVE 5.0 re-run on it: 12 / 12. CHANGELOG
+dated `## 0.1.2 - 2026-12-08`. The repro kit walked in Chromium and Firefox, steps 1–11 pass (`ca26e91`). **Waiting on
+the human:** push, the tag and the release; after both stores serve 0.1.2, GO-LIVE 8.6.
 
 **0.1.2 B4: THE COLLAPSIBLE SIDEBAR, 2026-11-18 (`decisions.md`, "0.1.2 B4").** Committed on `main`, not pushed.
 **Ruled 2026-11-18 (the human):** the CHANGELOG takes the 2026-11-16 approved draft (Added ×3, Changed ×1; ledger rows
@@ -107,6 +115,18 @@ sources zip 6,637,123 B · lint 0 · unit 1,779 · browser 2,819 passed / 83 ski
 2. **M14's first session** (§ Carried items, POST-RELEASE): place the two adopted retro rules ((b) is test-pinned,
    not ledgered — answered 2026-11-11); write the retro's "ADDENDUM AFTER THE 8.1 WALK" (`retro.md`; source: `decisions.md` "M13
    CLOSED" and the 8.1 / 9.x entries); read CI history with `gh` for each named flake (the M13 retro's carried action).
+
+### 0.1.3 queue
+*Queued 2026-12-08 by the human. Not started.*
+
+- **Lock Mermaid's `dompurifyConfig` against `%%{init}%%`** (found in the 0.1.2 DOMPurify assessment; `decisions.md`,
+  "0.1.2: `dompurify` 3.4.17 → 3.5.1"). `DIAGRAM_ENGINE_CONFIG.secure` (`src/render/diagramEngine.ts:230`) does not
+  list it, so a document's init directive can hand Mermaid a DOMPurify config (Mermaid 11.16.1, `chunk-I66GZJ75`). The
+  SVG profile (`SANITIZE_SVG_CONFIG`) still bounds what is shown. Add it to `secure`, red-first.
+- **Dependabot #11** (https://github.com/mosuvo/peekover/pull/11): the runtime group, 7 packages (Mermaid 11.17.2,
+  Shiki 4.6.0, Temml 0.14.0, @mdit/plugin-tex 1.3.0, @codemirror/language 6.13.1, @codemirror/lang-markdown 6.5.3,
+  dompurify 3.5.1, the last already on `main`). Each shipped bump re-checks its version-keyed licence rows
+  (`scripts/licenceSources.ts`), the goldens, the size guard and addons-linter.
 
 ### Post-launch ideas
 *The release freeze's inbox: anything new between now and the `v0.1.0` tag, one line each, with its source and date.
