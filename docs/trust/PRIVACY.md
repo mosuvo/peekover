@@ -1,7 +1,7 @@
 # Privacy — Peekover
 
 Peekover is a browser extension that shows markdown files as formatted pages.
-This page says what it does with your information, as of version 0.1.0.
+This page says what it does with your information, as of version 0.1.2.
 
 ## What Peekover collects
 
@@ -55,4 +55,4 @@ Reading files from your computer needs a setting that you turn on yourself: "All
 
 For a question about privacy, open an issue on [Peekover's GitHub repository](https://github.com/mosuvo/peekover/issues).
 You can also email hello@peekover.dev.
-To report a security problem, see [SECURITY.md](SECURITY.md).
+To report a security problem, see [SECURITY.md](https://github.com/mosuvo/peekover/blob/main/docs/trust/SECURITY.md).

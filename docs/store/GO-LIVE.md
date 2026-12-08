@@ -627,7 +627,8 @@ retired.*
   attestation, which stays true. When re-tagging: 5.0 again on the new commit, then 5.1 on it; the AMO 0.1.2 note
   below names `peekover-0.1.2-*` files from the new release only. The CHANGELOG heading is back to "Unreleased".
 - **0.1.2 UI text (design D1–D7 approved 2026-12-08; `specs/0.1.2-ui-text/mini.md`) — what it adds to the release:**
-  PRIVACY.md changed (one mark, not two; the panel lists everything), so with the 0.1.2 submission paste the updated
+  PRIVACY.md changed (one mark, not two; the panel lists everything; "as of version 0.1.2"; the SECURITY.md link a full
+  URL, so it works in AMO's box), so with the 0.1.2 submission paste the updated
   PRIVACY.md into AMO's Privacy policy field (7.2), and the site's privacy page carries the same change at 8.6. The
   AMO 0.1.2 version notes carry the approved CHANGELOG line (2026-12-08, below); the reviewer notes are unchanged.
   The store screenshots (8.5), already postponed until after 0.1.2, are retaken on the new toolbar.

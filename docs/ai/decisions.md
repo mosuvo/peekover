@@ -11,6 +11,10 @@
   - **Done with it:** CHANGELOG dated `## 0.1.2 - 2026-12-08`; the AMO 0.1.2 version notes gained the approved
     UI-change line (the human's instruction). The reviewer notes are unchanged: addons-linter 10.15.0 re-run on the
     package with the UI change gives the same 0 errors, 0 notices, 17 warnings (4 eval, 13 innerHTML) in the same files.
+  - **PRIVACY.md for AMO's box (HUMAN COPY APPROVAL, "Yes, fix both"):** "as of version 0.1.0" → "0.1.2" (the policy
+    changed in 0.1.2), and the SECURITY.md link made the full GitHub URL (a relative link leads nowhere in AMO's
+    box). Ledger rows 341, 374 withdrawn, 744, 745 added; the site's privacy page carries the same words (privacyPage
+    test), live only at 8.6.
   - **Revisit when:** the tag (5.1) and the AMO submission.
 
 - **2026-12-08 · HUMAN APPROVAL: the 0.1.2 UI text design, D1–D7, as proposed ("Approve D1–D7"); built
