@@ -1,6 +1,17 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · v0.1.2 RELEASED: GitHub (Latest), Chrome Web Store (published, Public), AMO (approved, Listed);
+  the site redeployed (8.6).**
+  - **Evidence:** tag `v0.1.2` on `a7538fd`; Release run #7 (48002704107), all four jobs `success`; the human's
+    `sha256sum` 5 OK and attestations 5 OK; Pages run #8 (48005457455) on `a7538fd`; the live privacy page says "as of
+    version 0.1.2" (CC, `gh` and `curl`).
+  - **AMO:** the approved reviewer notes were over the field's 3,000-character limit; the human pasted a shortened
+    version (to be recorded in GO-LIVE, "0.1.2 to AMO", from the human's copy). The privacy policy is edited under
+    "Manage Authors & License", not "Edit Product Page" (GO-LIVE 7.2).
+  - **Next:** the store screenshots retaken for the new toolbar (GO-LIVE 8.5), then the 0.1.3 queue (`progress.md`).
+  - **Revisit when:** a later release's AMO reviewer notes: draft them under 3,000 characters from the start.
+
 - **2026-12-08 · 0.1.2 RE-CUT READY TO TAG: hand check PASSED, CI and Supply chain green on `3c8a4ed`, GO-LIVE 5.0
   12 / 12 on the rerun.**
   - **The human's hand check** of the icon toolbar, in Chrome and Firefox: tooltips on all four icons, keyboard focus

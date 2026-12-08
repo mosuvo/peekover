@@ -1,7 +1,7 @@
 # Progress — Peekover
 *The file every session reads first. Keep the "Now" section honest.*
 
-*Updated: 2026-12-08 (0.1.2 re-cut ready to tag: hand check passed, CI green, 5.0 12 / 12, CHANGELOG dated, AMO notes updated. Earlier the same day: 0.1.2 UI text D1–D7 approved and built. Earlier the same day: 0.1.2 tag withdrawn; UI text design proposed. DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
+*Updated: 2026-12-08 (v0.1.2 RELEASED: GitHub, Chrome Web Store and AMO; site redeployed. Earlier the same day: 0.1.2 re-cut ready to tag: hand check passed, CI green, 5.0 12 / 12, CHANGELOG dated, AMO notes updated. Earlier the same day: 0.1.2 UI text D1–D7 approved and built. Earlier the same day: 0.1.2 tag withdrawn; UI text design proposed. DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
 
 > **Closed-milestone narrative lives in [`progress-archive.md`](progress-archive.md).** This file is the
 > working set: what is true today, what is next, what is carried, and the current numbers. If you want the
@@ -11,6 +11,15 @@
 
 ## Now (start here)
 
+**v0.1.2 RELEASED (2026-12-08), on `a7538fd`** (`decisions.md`, "v0.1.2 RELEASED"; GO-LIVE, Later releases). Release
+run #7 (48002704107), all four jobs green; files verified (`sha256sum` 5 OK, attestations 5 OK); the GitHub release
+published as Latest. Chrome Web Store: uploaded by the release job after the human's approval, published, Public.
+AMO: submitted with the sources zip and shortened reviewer notes (AMO's 3,000-character limit), approved the same day,
+Listed Version 0.1.2; the privacy policy updated to the 0.1.2 PRIVACY.md. GO-LIVE 8.6 done: the site redeployed
+(Pages run #8, 48005457455, on `a7538fd`); the live privacy page says "as of version 0.1.2". **Every 0.1.2 item
+below is DONE.** **Next:** retake the store screenshots for the new toolbar (GO-LIVE 8.5, Chrome and AMO), then the
+0.1.3 queue (Up next).
+
 **0.1.2 RE-OPENED, 2026-12-08: THE TAG WAS WITHDRAWN; UI TEXT REDUCTION, DESIGN ROUND (`decisions.md`, "v0.1.2 tag
 WITHDRAWN").** The human withdrew `v0.1.2` (on `aa9bed1`) before anything was published: Release run 47974607693
 cancelled at the Chrome upload approval; draft release and tag deleted. UI changes join 0.1.2 so it ships as one
@@ -19,8 +28,8 @@ release; the CHANGELOG heading is "Unreleased" again. **Design D1–D7 APPROVED 
 pushed (`2f9ed67`). The copy approved the same day: the CHANGELOG "Changed" line (ledger rows 742–743) and rows
 738–741 (`3c8a4ed`). **On `3c8a4ed`: CI and Supply chain green; the human's hand check PASSED in Chrome and Firefox;
 GO-LIVE 5.0 passed 12 / 12 on its rerun** (the first run hit a Windows `EPERM` in the harness's rename). CHANGELOG
-dated `## 0.1.2 - 2026-12-08`; the AMO version notes carry the UI line (GO-LIVE, "0.1.2 to AMO"). **Waiting on the
-human:** push, the tag (5.1) and the release; then AMO with the updated PRIVACY.md in the privacy policy box; after
+dated `## 0.1.2 - 2026-12-08`; the AMO version notes carry the UI line (GO-LIVE, "0.1.2 to AMO"). **Was waiting on the
+human (DONE: v0.1.2 released 2026-12-08):** push, the tag (5.1) and the release; then AMO with the updated PRIVACY.md in the privacy policy box; after
 both stores serve 0.1.2, GO-LIVE 8.6 and the screenshot retakes (8.5).
 
 **0.1.2: DOMPURIFY 3.5.1, 2026-12-08 (`decisions.md`, "0.1.2: `dompurify` 3.4.17 → 3.5.1" and "CI AND SUPPLY CHAIN
@@ -28,15 +37,15 @@ GREEN").** Two published DOMPurify advisories turned Supply chain red; neither r
 no template engine). `dompurify` 3.5.1 (`bd32478`), the CHANGELOG Security line and its ledger rows 736–737
 (`0a18d49`), the AMO version and reviewer notes amended and approved (`047372c`). **CI and Supply chain green on
 `047372c`; the human's hand check of that build PASSED 2026-12-08.** GO-LIVE 5.0 re-run on it: 12 / 12. CHANGELOG
-dated `## 0.1.2 - 2026-12-08` (reverted to "Unreleased" when the tag was withdrawn, above). The repro kit walked in Chromium and Firefox, steps 1–11 pass (`ca26e91`). **Waiting on
-the human:** push, the tag and the release; after both stores serve 0.1.2, GO-LIVE 8.6.
+dated `## 0.1.2 - 2026-12-08` (reverted to "Unreleased" when the tag was withdrawn, above). The repro kit walked in Chromium and Firefox, steps 1–11 pass (`ca26e91`). **Was waiting on
+the human (DONE: v0.1.2 released 2026-12-08):** push, the tag and the release; after both stores serve 0.1.2, GO-LIVE 8.6.
 
 **0.1.2 B4: THE COLLAPSIBLE SIDEBAR, 2026-11-18 (`decisions.md`, "0.1.2 B4").** Committed on `main`, not pushed.
 **Ruled 2026-11-18 (the human):** the CHANGELOG takes the 2026-11-16 approved draft (Added ×3, Changed ×1; ledger rows
 658–661), not the later sidebar proposal. The site is NOT redeployed until 0.1.2 is live in both stores (GO-LIVE 8.6),
 because the reworded privacy line names a setting 0.1.1 lacks. **Hand check of the built 0.1.2: PASSED 2026-11-18**
 (Chrome, Firefox, Brave; `decisions.md`, "0.1.2 HAND CHECK PASSED"). Version is 0.1.2; the CHANGELOG heading stays
-"Unreleased" until release day. AMO 0.1.2 texts APPROVED 2026-11-18 (GO-LIVE, Later releases). **Waiting on the human:**
+"Unreleased" until release day. AMO 0.1.2 texts APPROVED 2026-11-18 (GO-LIVE, Later releases). **Was waiting on the human (DONE: v0.1.2 released 2026-12-08):**
 push, CI, GO-LIVE 5.0 (the `file://` watch script on Windows), the tag and the release; after both stores
 serve 0.1.2, GO-LIVE 8.6.
 **Also 2026-11-18, before the tag:** the repro kit (`samples/repro-kit/`), the bug-report form and README's "Reporting
