@@ -23,7 +23,7 @@ export type SharedText = keyof typeof SHARED_TEXTS;
 /** A package that publishes no SPDX `license` field, or a choice between licences. */
 export const LICENCE_OVERRIDES: Record<string, { spdx: string; note?: string; shared?: SharedText }> = {
   'khroma@2.1.0': { spdx: 'MIT', note: 'package.json names no licence; its license file is the MIT License.' },
-  'dompurify@3.4.17': {
+  'dompurify@3.5.1': {
     spdx: 'Apache-2.0',
     shared: 'Apache-2.0',
     note:
@@ -113,7 +113,7 @@ export const EMBEDDED: readonly { in: string; marker: string; component: string;
     notice: 'Copyright Koen Bok.',
   },
   {
-    in: 'dompurify@3.4.17',
+    in: 'dompurify@3.5.1',
     marker: 'regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc.',
     component: 'regenerator-runtime (a Babel helper)',
     spdx: 'MIT',

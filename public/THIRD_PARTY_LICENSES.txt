@@ -85,7 +85,7 @@ Contents (123 entries):
   dagre-d3-es@7.0.14                         MIT
   dayjs@1.11.21                              MIT
   diff@9.0.0                                 BSD-3-Clause
-  dompurify@3.4.17                           Apache-2.0
+  dompurify@3.5.1                            Apache-2.0
   entities@4.5.0                             BSD-2-Clause
   es-toolkit@1.50.0                          MIT
   hast-util-to-html@9.0.5                    MIT
@@ -2384,10 +2384,10 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
-Package: dompurify@3.4.17
+Package: dompurify@3.5.1
 Ships in: Chrome, Firefox
 Licence: Apache-2.0
-Source: https://www.npmjs.com/package/dompurify/v/3.4.17
+Source: https://www.npmjs.com/package/dompurify/v/3.5.1
 Licence text: the Apache License, Version 2.0, under "Shared licence texts" at the end of this file.
 Note: DOMPurify is offered under MPL-2.0 OR Apache-2.0; Peekover uses it under Apache-2.0. Copyright notice: (c) Cure53 and other contributors.
 Contains code from elsewhere (named by notices in its shipped code):

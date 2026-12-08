@@ -1,6 +1,35 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · 0.1.2: `dompurify` 3.4.17 → 3.5.1 (two advisories), before the tag; the repro-kit walk.**
+  - **Why:** Supply chain red on `main` (run 47959390565 and the scheduled run before it): `pnpm audit --prod` flags
+    GHSA-hrxw-jjj6-2g2j (HIGH, `< 3.5.0`) and GHSA-qm7q-q8h9-jg8q (MODERATE, `< 3.4.18`), both `SAFE_FOR_TEMPLATES`
+    bypasses where sanitized output reassembles a `{{…}}` expression on reparse, exploitable when a template engine
+    (Vue, AngularJS) then compiles that DOM.
+  - **Exposure of 0.1.1: none found.** (1) No Peekover config sets `SAFE_FOR_TEMPLATES` (`src/render/sanitize.ts:117`
+    `SANITIZE_CONFIG`, `:390` `SANITIZE_SVG_CONFIG`, `:959` `SANITIZE_MATH_CONFIG`; the built bundles hold the name once
+    each, DOMPurify's own option parsing). (2) The output IS reparsed: written into an inert `<template>`
+    (`mount.ts:159`, `diffView.ts:124`, `diagramEnhancer.ts:314`, `mathEnhancer.ts:165`), but nothing compiles the
+    result as a template: no template engine ships (none in `package.json` / the lockfile), and literal `{{…}}` in a
+    document is just text. (3) Variant 1 needs `<form>`, not on `ALLOWED_TAGS` (`sanitize.ts:22`). (4) Mermaid's own
+    DOMPurify calls (11.16.1, `chunk-I66GZJ75`) use `dompurifyConfig` only if set, and its SVG then goes through
+    `SANITIZE_SVG_CONFIG`. Noted, not changed: `dompurifyConfig` is not in `DIAGRAM_ENGINE_CONFIG.secure`
+    (`diagramEngine.ts:230`), so a document's `%%{init}%%` could set it; the SVG profile still bounds the output.
+  - **The bump:** `pnpm add dompurify@^3.5.1` (3.5.1 = npm `latest`, newest 3.5.x); the lockfile diff is dompurify's
+    four entries only (one copy, mermaid's pointer included). Release notes 3.4.18 / 3.5.0 / 3.5.1 read: behaviour
+    changes concern DOM-node input, `IN_PLACE`, hooks calling `sanitize()`, `WHOLE_DOCUMENT` — none used here.
+    `scripts/licenceSources.ts`'s two version-keyed rows re-checked against the 3.5.1 tarball (licence
+    `(MPL-2.0 OR Apache-2.0)`, LICENSE / LICENSE-MPL identical, the same `@license` line, regenerator-runtime still
+    pre-bundled) and re-keyed; `public/THIRD_PARTY_LICENSES.txt` regenerated (3 lines).
+  - **Verified:** lint 0; unit 1,819; browser 2,879 passed / 83 skipped (both engines, EXIT 0); both zips; sources zip
+    every entry tracked; `pnpm audit --prod` EXIT 0 (1 low, ignored as before); `.output` 6,700,601 B (Chromium) /
+    6,700,986 B (Firefox), +2,956 B each, 199,399 / 199,014 B under the 6,900,000 B guard; addons-linter 10.15.0
+    0 / 0 / 17, the same files and lines as before; GO-LIVE 5.0 on the new build: 12 / 12 PASS, `all cells passed`, EXIT 0.
+  - **Dependabot #11** (runtime group, 7 packages, dompurify among them) is NOT replaced by this commit: left open.
+  - **Repro kit walk (same day):** steps 1–11 pass in Chromium 149 and Firefox 161; step 8's "under" corrected to
+    "after" (`ca26e91`).
+  - **Revisit-when:** the next DOMPurify advisory, or Dependabot #11 is taken up.
+
 - **2026-11-18 · 0.1.2 REPRO KIT and the bug-report form (HUMAN APPROVAL, with six changes), before the tag.**
   - **Why:** a tester's suggestion (2026-11-18): a sample folder covering file access, Watch and Compare would help Mac
     users report problems others can repeat. The human asked for it in this release round.
