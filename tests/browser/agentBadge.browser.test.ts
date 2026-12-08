@@ -177,9 +177,12 @@ const appOf = (host: HTMLElement): HTMLElement | null => host.closest<HTMLElemen
 const badgesIn = (host: HTMLElement) => [
   ...(appOf(host)?.querySelector('.peekover-toolbar') ?? shadowOf(host)).querySelectorAll<HTMLElement>(`.${AGENT_BADGE_CLASS}`),
 ];
-/** The theme control the non-vacuity checks read: the toolbar's on the app page, the pill on the content script. */
-const themeControlIn = (host: HTMLElement) =>
-  (appOf(host)?.querySelector('.peekover-toolbar') ?? shadowOf(host)).querySelector('.peekover-theme-toggle');
+/** The theme control the non-vacuity checks read: the toolbar's on the app page, the pill on the content script.
+ *  RE-SPELLED at 0.1.2 (D1, approved 2026-12-08): the app page's is the Appearance icon. */
+const themeControlIn = (host: HTMLElement) => {
+  const app = appOf(host);
+  return app ? app.querySelector('.peekover-toolbar .peekover-appearance__toggle') : shadowOf(host).querySelector('.peekover-theme-toggle');
+};
 const badgeIn = (host: HTMLElement) => badgesIn(host)[0] ?? null;
 const readerIn = (host: HTMLElement) => shadowOf(host).querySelector<HTMLElement>('.peekover-reader')!;
 

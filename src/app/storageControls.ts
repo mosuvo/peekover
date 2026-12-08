@@ -33,12 +33,13 @@ import type { StoredSummary } from './store';
  * 013 task 4.5 (D-8; Q13): it states every clause the one-time snapshot notice states — on this
  * device only, never uploaded, and where to turn off capture or erase — so once the notice is
  * dismissed this panel still says all of it.
+ * 0.1.2 (D6, the copy approved by the human 2026-12-08): the app's ONE statement that what Peekover stores stays
+ * on this device — the notice is gone (D5) and the lines below no longer each repeat it. Where to turn capture off
+ * is the checkbox below it; the erase controls follow.
  */
 export const STORAGE_DISCLOSURE_NOTE =
-  'Peekover keeps a bounded number of past text states (snapshots) of documents you watch, so you ' +
-  'can compare versions — stored on this device only and never uploaded. Turn off capture, or erase ' +
-  'all snapshots, here in Stored data. Folders, recents, and pins remain names and paths only. ' +
-  'Everything Peekover stores lives on this device.';
+  'Everything here stays on this device. Peekover keeps past versions of documents you watch, so you can ' +
+  'compare them; turn that off below.';
 
 export interface StorageViewOptions {
   /** The plain-language picture from `store.describeStored()`. */
@@ -236,9 +237,7 @@ export function createStorageView(doc: Document, opts: StorageViewOptions): Stor
   captureLabel.append(captureBox, captureText);
   const captureNote = doc.createElement('p');
   captureNote.className = `${SC_CLASS}__capture-note`;
-  captureNote.textContent =
-    'Keeps a bounded number of past text states of the documents you watch, on this device only and ' +
-    'never uploaded, so you can compare versions. Turn this off to stop keeping new snapshots.';
+  captureNote.textContent = 'Turn off to stop keeping new snapshots.'; // 0.1.2 D6: the note above says the rest
   capture.append(captureLabel, captureNote);
   element.append(capture);
 

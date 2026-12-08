@@ -314,32 +314,24 @@ describe('6.1 — reachable from the app page ("Setup guide")', () => {
     mountAppShell(c, { openFolder: async () => ({ ok: false, reason: 'cancelled', message: '' }), store: store() });
     const link = await waitFor(() => c.querySelector<HTMLAnchorElement>(`.${TOOLBAR_CLASS}__guide`), 'the link');
     expect(shown(link)).toBe(true);
-    expect(link.textContent).toBe('Setup guide');
+    expect(link.textContent).toBe('Setup guide'); // 0.1.2 (D2): an icon, named by its hidden text
     expect(new URL(link.href).pathname).toBe('/onboarding.html');
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener');
     expect(page.elementLocator(c).getByRole('link', { name: 'Setup guide' }).query()).toBe(link);
   });
 
-  it('at 414 px the last item of "⋯", which follows the same link', async () => {
+  // RE-SPELLED at 0.1.2 (D2): "⋯" is gone; at 414 px the link is the same icon, shown, the last control in row 1.
+  it('at 414 px the same link, an icon shown at the end of the toolbar’s first row', async () => {
     await page.viewport(414, 896);
     const c = host();
     mountAppShell(c, { openFolder: async () => ({ ok: false, reason: 'cancelled', message: '' }), store: store() });
     const link = await waitFor(() => c.querySelector<HTMLAnchorElement>(`.${TOOLBAR_CLASS}__guide`), 'the link');
-    expect(shown(link), 'the link itself is behind "⋯"').toBe(false);
-    let followed = 0;
-    link.addEventListener('click', (e) => {
-      followed += 1;
-      e.preventDefault(); // the harness stays on its page
-    });
-    c.querySelector<HTMLButtonElement>(`.${TOOLBAR_CLASS}__more`)!.click();
-    const items = await waitFor(() => {
-      const list = [...c.querySelectorAll<HTMLButtonElement>(`.${TOOLBAR_CLASS}__menu [role="menuitem"]`)];
-      return list.length ? list : null;
-    }, 'the menu');
-    expect(items.at(-1)?.textContent).toBe('Setup guide');
-    items.at(-1)!.click();
-    expect(followed).toBe(1);
+    expect(shown(link), 'the link is shown').toBe(true);
+    const r = link.getBoundingClientRect();
+    expect(r.right <= innerWidth + 0.5, 'inside the window').toBe(true);
+    expect(page.elementLocator(c).getByRole('link', { name: 'Setup guide' }).query()).toBe(link);
+    expect(c.querySelector(`.${TOOLBAR_CLASS}__more`), 'no "⋯"').toBeNull();
   });
 });
 

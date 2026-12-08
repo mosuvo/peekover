@@ -158,6 +158,13 @@ function ensureSubscribed(): void {
   onThemeSettingChange(syncControls);
 }
 
+/** The one theme choice both controls make (this cycle button, and the app page's Appearance menu since 0.1.2):
+ *  the two steps `buildThemeControl`'s comment describes, in that order. */
+export function chooseThemeSetting(setting: ThemeSetting): void {
+  setThemeSetting(setting); // applies + broadcasts + notifies (which re-labels every control)
+  saveSettings({ theme: setting }); // best-effort; never gates the visible change
+}
+
 /**
  * Build the theme control: one focusable <button> that cycles auto -> light -> dark, committed
  * by the caller (mount() into the shadow root as a SIBLING of the reading column; appShell into
@@ -176,11 +183,7 @@ export function buildThemeControl(): HTMLButtonElement {
   const control = document.createElement('button');
   control.type = 'button';
   control.className = THEME_CONTROL_CLASS;
-  control.addEventListener('click', () => {
-    const next = nextThemeSetting(currentThemeSetting());
-    setThemeSetting(next); // applies + broadcasts + notifies (which re-labels this control)
-    saveSettings({ theme: next }); // best-effort; never gates the visible change
-  });
+  control.addEventListener('click', () => chooseThemeSetting(nextThemeSetting(currentThemeSetting())));
   controls.add(control);
   ensureSubscribed();
   labelControl(control, currentThemeSetting());

@@ -30,11 +30,11 @@ None of it is uploaded.
 - Only snapshots and diagram drawings keep content from your files.
 - It keeps a limited number and removes older ones by itself, and you can turn snapshots off.
 - Diagrams: drawings of the diagrams in your documents, kept so that they show faster next time; a limited number, with the oldest removed by itself.
-- Two marks: that the setup guide was shown, and that you closed the note about snapshots.
+- One mark: that the setup guide was shown.
 
 ## Seeing and deleting it
 
-The "Stored data" panel on the app page lists everything Peekover holds except one small mark: that you closed the note about snapshots.
+The "Stored data" panel on the app page lists everything Peekover holds.
 "Wipe all data" in that panel deletes everything Peekover has stored.
 The same panel can erase all snapshots, or clear the diagram drawings, on their own.
 "Revoke" on an open folder forgets that folder and deletes its snapshots.

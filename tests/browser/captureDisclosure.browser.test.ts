@@ -15,7 +15,8 @@
 //
 // THE THREE SURFACES, AND WHY THE MIDDLE ONE IS LOAD-BEARING:
 //   • APP PAGE — since 013 task 4.5 its disclosure is the one-time notice below the toolbar, not this element
-//     (C084, replaced: snapshotNotice.browser.test.ts).
+//     (C084, replaced: snapshotNotice.browser.test.ts). 0.1.2 (D5) removed that notice too: the app page states it
+//     in the Stored data panel, once (snapshotNotice.browser.test.ts, "0.1.2 (D5)").
 //   • CHROMIUM CONTENT-SCRIPT file:// — CAN watch (a real target is registered), but no diff
 //     context → the disclosure MUST be absent. This is the exact surface a `watchAvailable()`-only
 //     gate ships it to (the D-14 trap); the red-first mutation below reddens HERE and only here.
@@ -81,6 +82,7 @@ afterEach(() => {
 // its replacement is the one-time snapshot notice below the toolbar, with the same §3.6 clauses (this device only,
 // never uploaded, where to manage it), and the Stored data panel's permanent statement of them —
 // tests/browser/snapshotNotice.browser.test.ts (D-8; first watch, "Got it", reload, Wipe, the panel's clauses).
+// 0.1.2 (D5): the notice is gone; the Stored data panel's statement stands alone (same file, "0.1.2 (D5)").
 
 describe('capture disclosure — the Chromium content-script file:// surface (the D-14 trap)', () => {
   it('CAN watch there, yet the disclosure is ABSENT — the registry half of the gate does the work', async () => {

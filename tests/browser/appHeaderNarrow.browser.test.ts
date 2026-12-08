@@ -58,7 +58,8 @@ function headerParts(header: HTMLElement): [string, DOMRect][] {
   // KEEPS: every header part, text included, lies inside the viewport (census C354, discovered at 4.1).
   // RE-SPELLED at 013 task 4.1: the brand text and the tag are gone; the toolbar's brand and file name
   // are the header's non-button parts now (its Read / Raw are buttons, already in the list).
-  for (const el of header.querySelectorAll<HTMLElement>('button, .peekover-toolbar__brand, .peekover-toolbar__file')) {
+  // RE-SPELLED at 0.1.2 (D2): the setup guide's link is an icon among the app controls, so links count too.
+  for (const el of header.querySelectorAll<HTMLElement>('button, a[href], .peekover-toolbar__brand, .peekover-toolbar__file')) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue; // a closed popover's rows have no box
     parts.push([el.className.split(' ')[0] || el.tagName, r]);
@@ -92,14 +93,16 @@ describe('M13 task 1.4 — the app header keeps every control inside the viewpor
     // REPLACED (C082) at 013 task 4.4 — the property kept: every app control is REACHABLE and
     // unclipped. Above 863 px the four sit in the toolbar; at ≤ 863 px (the approved compact toolbar)
     // they are behind "⋯", which must be rendered inside the window (its menu: toolbar.browser.test.ts).
+    // RE-SPELLED at 0.1.2 (D1, D2): four icons — Appearance, Stored data, Export, Setup guide — shown at every
+    // width, "⋯" gone; each must lie inside the window.
     const names = parts.map(([n]) => n);
     const APP_CONTROLS = [
-      'peekover-app__export-toggle',
+      'peekover-appearance__toggle',
       'peekover-app__storage-toggle',
-      'peekover-theme-toggle',
-      'peekover-code-theme-toggle',
+      'peekover-app__export-toggle',
+      'peekover-toolbar__guide',
     ];
-    for (const must of width > 863 ? APP_CONTROLS : ['peekover-toolbar__more']) {
+    for (const must of APP_CONTROLS) {
       expect(names, `${must} is rendered in the header`).toContain(must);
     }
 

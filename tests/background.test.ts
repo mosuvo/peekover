@@ -59,7 +59,9 @@ const mark = vi.hoisted(() => {
     },
   };
 });
-vi.mock('@/src/app/store', () => ({ getSettings: vi.fn(), putSettings: vi.fn(), claimGuideShown: mark.claimGuideShown }));
+// 0.1.2 (D5): the old snapshot-notice mark is deleted on an update; faked as a counter.
+const cleared = vi.hoisted(() => ({ calls: 0, clear: async () => void (cleared.calls += 1) }));
+vi.mock('@/src/app/store', () => ({ getSettings: vi.fn(), putSettings: vi.fn(), claimGuideShown: mark.claimGuideShown, clearSnapshotNoticeMark: cleared.clear }));
 vi.mock('@/src/settings/settingsPort', () => ({ createSettingsListener: () => () => false }));
 vi.mock('@/src/watch/watchRelay', () => ({ createWatchListener: () => () => false }));
 
@@ -144,6 +146,15 @@ describe('6.2 — the setup guide opens on install, never on an update (D-11; G-
   it('6.2a: storage that cannot be read opens no tab (never twice outranks once)', async () => {
     mark.state.broken = true;
     expect(await fire('install')).toEqual([]);
+  });
+
+  it('0.1.2 (D5): an update deletes the old snapshot-notice mark, and opens nothing; no other reason touches it', async () => {
+    cleared.calls = 0;
+    for (const reason of ['install', 'chrome_update', 'browser_update', 'shared_module_update']) await fire(reason);
+    expect(cleared.calls, 'not on install or a browser update').toBe(0);
+    const before = fake.created.length;
+    expect((await fire('update')).length, 'an update opens no tab').toBe(before);
+    expect(cleared.calls, 'once on the extension update').toBe(1);
   });
 
   it('the toolbar action still opens the app page (unchanged)', async () => {

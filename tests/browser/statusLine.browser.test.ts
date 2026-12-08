@@ -169,6 +169,16 @@ describe('4.7 — statement 2: the network', () => {
     const { container, line, host } = await openApp({ 'pics.md': `# Pics\n\n![one](${urls[0]})\n\n![two](${urls[1]})` }, 'pics.md');
     await flush();
     expect(netText(line)).toBe(NO_NETWORK_TEXT);
+    // 0.1.2 (D4): at rest the statement is a quiet icon — its words hidden from sight, said to assistive tech, shown
+    // as a tooltip; the statement is focusable for that tooltip.
+    const net = line.querySelector<HTMLElement>(`.${STATUS_LINE_CLASS}__net`)!;
+    const words = (): HTMLElement => net.querySelector<HTMLElement>('span')!;
+    const painted = (): boolean => words().getBoundingClientRect().width > 1;
+    const offIcon = net.querySelector('svg')!;
+    expect(offIcon.getAttribute('aria-hidden')).toBe('true');
+    expect(painted(), 'the words are not painted at rest').toBe(false);
+    expect(net.dataset.tip).toBe(NO_NETWORK_TEXT);
+    expect(net.tabIndex).toBe(0);
     container.querySelector<HTMLButtonElement>('.peekover-app__notices .peekover-remote-load')!.click();
     const restored = (): HTMLImageElement[] =>
       [...host.shadowRoot!.querySelectorAll<HTMLImageElement>('img')].filter((i) => urls.includes(i.src));
@@ -187,6 +197,17 @@ describe('4.7 — statement 2: the network', () => {
     await flush();
     expect(host.getAttribute(NETWORK_ATTR)).toBe('active');
     expect(netText(line)).toBe(NETWORK_USED_TEXT);
+    // 0.1.2 (D4): used, the switch is visible — the words painted, in the warning colour, beside a different icon.
+    expect(painted(), '"Network used" is painted').toBe(true);
+    expect(net.querySelector('svg'), 'the icon changed').not.toBe(offIcon);
+    expect(net.querySelector('svg')!.querySelectorAll('path').length, 'the plain globe: no strike').toBe(offIcon.querySelectorAll('path').length - 1);
+    expect(net.dataset.tip, 'no tooltip repeats painted words').toBeUndefined();
+    const warn = getComputedStyle(line).getPropertyValue('--warn').trim();
+    const probe = document.createElement('span');
+    probe.style.color = warn;
+    line.append(probe);
+    expect(getComputedStyle(words()).color, 'in --warn').toBe(getComputedStyle(probe).color);
+    probe.remove();
     expect(offOriginSince(t0).filter((n) => urls.includes(n)).sort()).toEqual([...urls].sort());
   });
 
@@ -237,7 +258,8 @@ describe('4.7 — statement 3: the version is the built manifest\'s', () => {
     const line = await until(() => root.querySelector<HTMLElement>(`.${STATUS_LINE_CLASS}`), 'the line on the real page');
     expect(line.querySelector(`.${STATUS_LINE_CLASS}__version`)!.textContent).toBe(`Peekover ${version}`);
     // Nothing else on the line: the three statements' slots, the spacer, and no fourth.
-    expect([...line.children].map((c) => c.className)).toEqual([
+    // RE-SPELLED at 0.1.2 (D4): the file slot also carries the visually hidden class (its own class first).
+    expect([...line.children].map((c) => c.className.split(' ')[0])).toEqual([
       `${STATUS_LINE_CLASS}__file`,
       `${STATUS_LINE_CLASS}__sp`,
       `${STATUS_LINE_CLASS}__net`,

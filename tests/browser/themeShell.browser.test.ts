@@ -54,7 +54,10 @@ declare module 'vitest/internal/browser' {
 }
 
 const DOC = '# Heading\n\nSome body text.\n\n## Second\n\nMore text.\n';
-const HEADER_CONTROL = '.peekover-app__theme-toggle';
+// 0.1.2 (D1, approved 2026-12-08): the toolbar's “Theme: Auto” cycle became the Theme choices in the one
+// Appearance panel. KEEPS: each test's property (C302, C303, C305, C306, C307); RE-SPELLED: a pick is a click on
+// the panel's `[data-theme]` choice, and the shown selection is the pressed choice, not a pill's label.
+const HEADER_CONTROL = '.peekover-appearance__toggle';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const token = (el: HTMLElement, name: string) =>
@@ -127,10 +130,26 @@ async function mountShell(store: AppStore): Promise<{
  *  discipline themeRuntime.browser.test.ts uses for the OS flip. */
 async function waitForLabel(control: HTMLButtonElement, expected: string): Promise<void> {
   for (let i = 0; i < 100; i += 1) {
-    if (control.textContent === expected) return;
+    if (pressed(control) === expected) return;
     await sleep(20);
   }
-  expect(control.textContent).toBe(expected); // timed out -> report reality
+  expect(pressed(control)).toBe(expected); // timed out -> report reality
+}
+
+/** The Appearance panel's Theme choices, beside `control` (its toggle). */
+const choices = (control: HTMLButtonElement): HTMLButtonElement[] => [
+  ...control.parentElement!.querySelectorAll<HTMLButtonElement>('.peekover-appearance__themes [data-theme]'),
+];
+/** The shown selection, in the words the old pill used: "Theme: <the pressed choice>". */
+const pressed = (control: HTMLButtonElement): string =>
+  choices(control)
+    .filter((b) => b.getAttribute('aria-pressed') === 'true')
+    .map((b) => `Theme: ${b.textContent}`)
+    .join(' + ');
+/** Open the panel from its toggle and pick `setting`, as a user does. */
+function pick(control: HTMLButtonElement, setting: 'auto' | 'light' | 'dark'): void {
+  if (control.getAttribute('aria-expanded') !== 'true') control.click();
+  choices(control).find((b) => b.dataset.theme === setting)!.click();
 }
 
 beforeEach(async () => {
@@ -164,19 +183,22 @@ describe('shell theme control — present and wired', () => {
     expect(header.contains(control)).toBe(true);
     // Beside, not nested in, the storage toggle — one control group in the header.
     const storage = shell.querySelector<HTMLElement>('.peekover-app__storage-toggle')!;
-    expect(storage.parentElement).toBe(control.parentElement);
+    // RE-SPELLED (0.1.2 D1): the toggle sits in the Appearance wrapper, so "one group" is the toolbar's app group.
+    expect(storage.closest('.peekover-toolbar__app')).not.toBeNull();
+    expect(storage.closest('.peekover-toolbar__app')).toBe(control.closest('.peekover-toolbar__app'));
   });
 
   it('offers auto/light/dark and starts on the Auto default', async () => {
     const { control } = await mountShell(fakeStore());
     await waitForLabel(control, 'Theme: Auto');
+    expect(choices(control).map((b) => b.textContent), 'no sepia (D-1 = A)').toEqual(['Auto', 'Light', 'Dark']);
 
-    control.click();
-    expect(control.textContent).toBe('Theme: Light');
-    control.click();
-    expect(control.textContent).toBe('Theme: Dark');
-    control.click();
-    expect(control.textContent).toBe('Theme: Auto'); // no sepia (D-1 = A)
+    pick(control, 'light');
+    expect(pressed(control)).toBe('Theme: Light');
+    pick(control, 'dark');
+    expect(pressed(control)).toBe('Theme: Dark');
+    pick(control, 'auto');
+    expect(pressed(control)).toBe('Theme: Auto');
   });
 });
 
@@ -186,8 +208,7 @@ describe('shell theme control — shell and reader pane stay coherent (spec §7-
   it('a header pick themes BOTH the shell root and the contained reader pane (dark)', async () => {
     const { shell, reader, control } = await mountShell(fakeStore());
 
-    control.click(); // auto -> light
-    control.click(); // light -> dark
+    pick(control, 'dark');
 
     // The COMPUTED tokens, not the attribute: this is what the engine actually resolved, and it
     // is what a half-themed screen would betray.
@@ -200,7 +221,7 @@ describe('shell theme control — shell and reader pane stay coherent (spec §7-
   it('and under a manual LIGHT pick on an OS-light machine', async () => {
     const { shell, reader, control } = await mountShell(fakeStore());
 
-    control.click(); // auto -> light
+    pick(control, 'light');
 
     expect(token(shell, '--paper')).toBe(token(reader, '--paper'));
     expect(token(shell, '--ink')).toBe(token(reader, '--ink'));
@@ -213,9 +234,10 @@ describe('shell theme control — shell and reader pane stay coherent (spec §7-
   it('the app page carries ONE theme control — the toolbar\'s — and no in-reader pill', async () => {
     const { reader, control } = await mountShell(fakeStore());
     expect(reader.shadowRoot!.querySelector('.peekover-theme-toggle'), 'no in-reader pill').toBeNull();
-    expect(document.querySelectorAll('.peekover-app .peekover-theme-toggle')).toHaveLength(1);
-    control.click();
-    expect(control.textContent).toBe('Theme: Light');
+    expect(document.querySelectorAll('.peekover-app .peekover-theme-toggle'), 'no theme pill on the app page').toHaveLength(0);
+    expect(document.querySelectorAll('.peekover-app .peekover-appearance__themes')).toHaveLength(1);
+    pick(control, 'light');
+    expect(pressed(control)).toBe('Theme: Light');
   });
 });
 
@@ -237,8 +259,7 @@ describe('shell theme control — the choice persists (real IndexedDB)', () => {
     const { control } = await mountShell(realStore());
     await waitForLabel(control, 'Theme: Auto');
 
-    control.click(); // auto -> light
-    control.click(); // light -> dark
+    pick(control, 'dark');
 
     // Read the row back through the store itself, not the port's cache.
     for (let i = 0; i < 100; i += 1) {
@@ -252,8 +273,7 @@ describe('shell theme control — the choice persists (real IndexedDB)', () => {
   it('comes back on a RE-MOUNT, read from disk rather than live module state', async () => {
     const first = await mountShell(realStore());
     await waitForLabel(first.control, 'Theme: Auto');
-    first.control.click();
-    first.control.click(); // -> dark, persisted
+    pick(first.control, 'dark'); // persisted
 
     for (let i = 0; i < 100 && (await getSettings()).theme !== 'dark'; i += 1) await sleep(20);
     expect((await getSettings()).theme).toBe('dark');
@@ -296,8 +316,7 @@ describe('shell theme control — the choice persists (real IndexedDB)', () => {
     // A minimal fake store: persistence is impossible, but the UI must not throw or freeze —
     // the pick still governs this view (AGENTS.md #5, best-effort storage).
     const { shell, control } = await mountShell(fakeStore());
-    control.click();
-    control.click();
+    pick(control, 'dark');
     expect(token(shell, '--paper')).toBe('#12141C');
   });
 });

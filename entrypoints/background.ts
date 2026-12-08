@@ -1,5 +1,5 @@
 import { defineBackground, browser } from '#imports';
-import { claimGuideShown, getSettings, putSettings } from '@/src/app/store';
+import { claimGuideShown, clearSnapshotNoticeMark, getSettings, putSettings } from '@/src/app/store';
 import { createSettingsListener } from '@/src/settings/settingsPort';
 import { createWatchListener } from '@/src/watch/watchRelay';
 
@@ -41,12 +41,16 @@ import { createWatchListener } from '@/src/watch/watchRelay';
 // only if Peekover's own IndexedDB holds no "guide shown" mark, and stores the mark as it opens.
 // IndexedDB on the extension's origin needs no permission on either engine (unlike
 // `browser.storage`, which needs "storage"). "Wipe all data" clears the mark but opens nothing.
+// (5) 0.1.2 (D5): on an extension update, delete the dismissal mark of the removed one-time snapshot notice, if an
+// earlier version left one — so the Stored data panel lists everything Peekover holds from the update on, whether
+// or not the app page is opened (the app page also deletes it as it starts). Best-effort; nothing is fetched.
 export default defineBackground(() => {
   browser.action.onClicked.addListener(() => {
     void browser.tabs.create({ url: browser.runtime.getURL('/app.html') });
   });
 
   browser.runtime.onInstalled.addListener(({ reason }) => {
+    if (reason === 'update') void clearSnapshotNoticeMark().catch(() => undefined);
     if (reason !== 'install') return;
     // 6.2a: and only if the guide was never shown here — the mark is stored as the tab opens, so
     // the guide opens at most once whatever the browser reports. Storage unusable → no tab.

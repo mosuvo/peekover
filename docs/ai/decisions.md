@@ -1,6 +1,36 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · HUMAN APPROVAL: the 0.1.2 UI text design, D1–D7, as proposed ("Approve D1–D7"); built
+  (`specs/0.1.2-ui-text/mini.md`).**
+  - **Built:** D1 one Appearance control (`src/app/appearanceControl.ts`: Theme as Auto · Light · Dark, the shared
+    `chooseThemeSetting`; the code-theme list inline, `buildCodeThemeControl({ inline: true })`). D2 Stored data,
+    Export and Setup guide as 32 px icon buttons (`src/app/icons.ts`: six drawn icons, `createElementNS`,
+    `currentColor`; the name as visually hidden text; a CSS tooltip, `data-tip`, on hover after 0.4 s and on keyboard
+    focus); "⋯" and its menu removed. D3 "Watch" (`WATCH_LABEL`; the accessible names unchanged). D4 the footer's
+    network statement as a struck globe with hidden words and a tooltip, focusable; used, a plain globe and "Network
+    used" painted in `--warn`; the file name visually hidden, still in the live region. D5 the one-time snapshot
+    notice removed; its dismissal row is deleted on an extension update (background, `onInstalled` "update") and as
+    the app page starts. D6 the Stored data note in the approved words and the summary endings dropped. D7 queued for
+    0.1.3 (`progress.md`).
+  - **Two measured departures from the prototype, both inside the design:** at ≤ 863 px the icons are 28 px with
+    4 px gaps (row 1 with "Files", the mark, a name and the agent badge needed 408 of 394 px at 32 px; 386 at 28;
+    still above the 24 px minimum target), and at that width the Export and Appearance panels drop from the header
+    (right-aligned to the Export icon, Export's 380 px panel opened at x −16 at 414 px). The agent badge reads "Agent
+    file" at every width (the inventory's "trim" row).
+  - **Found by Verify, fixed:** the Export wrapper was a block holding an icon button; its line box made the header a
+    quarter pixel taller once the page's font settled, so the navigator moved under an open Stored data panel
+    (Chromium, `storagePanelOverlay`). Now `inline-flex`, items to the top (the closed slot keeps its zero footprint,
+    `exportPanel` row 5). Two Firefox-only reds were engine behaviour, re-spelled in the test: Firefox reports a
+    tooltip's `content` as `attr(data-tip)` unresolved, and makes the scrolling Appearance panel a tab stop of its own
+    before its first choice. Nine browser files that drove the old pills or quoted the old summary endings were
+    re-spelled (KEEPS / RE-SPELLED notes in each).
+  - **Docs made true in the same change:** PRIVACY.md and the site's privacy page ("One mark: that the setup guide was
+    shown."; "The "Stored data" panel on the app page lists everything Peekover holds."), the repro kit's guide and
+    Watch lines; ledger rows 362, 363, 690, 729 withdrawn, 738–741 added. The CHANGELOG "Changed" line is drafted for
+    the human's approval, not yet written. GO-LIVE notes the AMO privacy-policy re-paste and the AMO notes' UI lines.
+  - **Revisit when:** the human approves the copy (CHANGELOG line, the four new ledger sentences); the AMO 0.1.2 texts.
+
 - **2026-12-08 · 0.1.2 UI TEXT REDUCTION: THE DESIGN PROPOSED, AWAITING THE HUMAN'S APPROVAL (no product change).**
   - **What was done:** an inventory of every visible label and notice on the app page, the tab reader, the toolbar, the
     footer and the setup guide; a proposal per item; six inline-SVG icons drawn for Peekover (Appearance, Stored data,

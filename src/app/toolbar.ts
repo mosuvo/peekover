@@ -54,12 +54,22 @@
 // Raw at 414 px (measured at 4.4: 413 px of items in 382), and the mock's own Compare state keeps the
 // short label.
 //
+// 0.1.2 UI TEXT (`specs/0.1.2-ui-text/mini.md`, D1–D5, approved 2026-12-08): the app controls are 32 px icon buttons
+// (Appearance, Stored data, Export, Setup guide), each named by visually hidden text and shown the same words as a
+// tooltip (`data-tip`) on hover and keyboard focus. With four icons they fit row 1 at 414 px, so "⋯" and its menu are
+// gone; at ≤ 863 px the icons are 28 px with 4 px between them (still above the 24 px minimum target), so row 1
+// holds "Files", the mark, a file name, the agent badge and all four at 414 px (measured: 408 of 394 px at 32 px,
+// 386 at 28). The compact toolbar keeps two rows (row 1 the Files slot, the mark, the file name, the badge, the icons). The
+// badge reads "Agent file" at every width (the name is beside it). The one-time snapshot notice is gone too (D5): the
+// Stored data panel carries the statement. Where this header's older paragraphs describe "⋯", the notice or the
+// badge's name, they record what 0.1.2 replaced.
+//
 // THE MARK is drawn here (two lids that blink, only when the user allows motion), from tokens:
 // `--hl` for the document, `--logo-ink` / `--logo-eye` for the fixed ink and eye white (AGENTS.md:
 // the logo's internals use the FIXED ink in every theme; tokens.css carries both values).
 import { setReaderMode, type ReaderMode } from '../render/readerMode';
 import { EDIT_LABELS, isEditable, leaveEdit, toggleEdit, type EditState } from '../render/editorEnhancer';
-import { buildWatchControl, buildWatchNote, DISCLOSURE_TEXT, WATCH_CONTROL_CLASS } from '../watch/watchControl';
+import { buildWatchControl, buildWatchNote, WATCH_CONTROL_CLASS, WATCH_LABEL } from '../watch/watchControl';
 import {
   buildDiffChrome,
   ARIA_COMPARE,
@@ -69,6 +79,7 @@ import {
 } from '../render/diffChrome';
 import { buildAgentBadge } from '../render/agentBadge';
 import { buildMark } from '../theme/mark';
+import { iconLabel, tooltipCss, VISUALLY_HIDDEN_CSS } from './icons';
 
 /** Distinct ids per toolbar (a test mounts several). */
 let toolbarCount = 0;
@@ -149,35 +160,31 @@ export function toolbarCss(shell: string): string {
 .${C} .peekover-diff-picker__item:hover{background:var(--accent-soft)}
 .${C} .peekover-diff-picker__size,.${C} .peekover-diff-picker__kind{color:var(--muted); font-variant-numeric:tabular-nums}
 .${C}{flex:1 1 auto}
-.${C}__files,.${C}__break,.${C}__more,.${C}__menu[hidden]{display:none}
+.${C}__files,.${C}__break,.${C} .${C}__bname{display:none}
 @media (max-width:${FILES_OVERLAY_MAX}px){.${shell}[data-folder] .${C}__files{display:inline-flex}}
 .${C}__files-btn{margin:0; font:600 12.5px/1 var(--sans); letter-spacing:0; color:var(--muted); background:var(--panel);
   border:1px solid var(--line); border-radius:8px; padding:7px 11px; white-space:nowrap; cursor:pointer}
 .${C}__files-btn[aria-expanded="true"]{color:var(--ink); border-color:var(--ink)}
-.${C}__app{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .65rem; margin-left:auto; min-width:0}
-.${C}__app [data-toolbar-control]{margin:0; font:600 12.5px/1 var(--sans); letter-spacing:0; color:var(--muted); background:var(--panel);
-  border:1px solid var(--line); border-radius:8px; padding:7px 11px; white-space:nowrap; cursor:pointer}
-.${C}__guide{display:inline-block; text-decoration:none}
-.${C}__guide:hover{color:var(--ink)}
+.${C}__app{display:flex; flex:none; align-items:center; gap:6px; margin-left:auto}
+.${C}__app [data-toolbar-control]{display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  width:32px; height:32px; margin:0; padding:0; color:var(--muted); background:var(--panel); border:1px solid var(--line);
+  border-radius:8px; cursor:pointer; text-decoration:none}
+.${C}__app [data-toolbar-control]:hover{color:var(--ink); background:var(--accent-soft)}
+.${C}__app [data-toolbar-control]:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
 .${C}__app [data-toolbar-control][aria-expanded="true"]{color:var(--ink); border-color:var(--ink)}
-.${C}__app [data-toolbar-control]:disabled{cursor:default}
-.${C}__menu{position:absolute; top:calc(100% + 6px); right:.75rem; z-index:7; min-width:220px; box-sizing:border-box;
-  display:flex; flex-direction:column; gap:2px; padding:6px; background:var(--paper); border:1px solid var(--line);
-  border-radius:12px; box-shadow:var(--shadow)}
-.${C}__menu [role="menuitem"]{font:600 13px/1.2 var(--sans); color:var(--ink); background:none; border:0; border-radius:7px;
-  padding:9px 10px; text-align:left; cursor:pointer}
-.${C}__menu [role="menuitem"]:hover,.${C}__menu [role="menuitem"]:focus-visible{background:var(--accent-soft)}
-.${C}__menu [role="menuitem"]:disabled{color:var(--muted); cursor:default; background:none}
+.${C}__app [data-toolbar-control]:disabled{cursor:default; opacity:.5; background:var(--panel); color:var(--muted)}
+.${C}__icon{display:block; flex:none}
+${VISUALLY_HIDDEN_CSS}
+${tooltipCss(`.${C}__app`, true)}
 @media (max-width:${COMPACT_MAX}px){
   .${shell}__header{padding:.5rem .625rem}
   .${C}{gap:8px 6px}
-  .${C}__word,.${C} .${C}__bname,.${C}__app [data-toolbar-control]{display:none}
-  .${C}__app,.${C}__app > *{display:contents}
+  .${C}__word{display:none}
   .${C}__files,.${C}__brand,.${C}__file,.${C}__badge > *{order:1}
-  .${C}__file{min-width:0; max-width:min(240px, calc(100% - 180px))}
-  .${C}__more{display:inline-flex; order:2; margin-left:auto; font:600 15px/1 var(--sans); letter-spacing:.05em;
-    color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:5px 11px; cursor:pointer}
-  .${C}__more[aria-expanded="true"]{color:var(--ink); border-color:var(--ink)}
+  .${C}__file{min-width:0; max-width:min(240px, calc(100% - 230px))}
+  .${C}:has(.peekover-agent-badge) .${C}__file{max-width:min(240px, calc(100% - 320px))}
+  .${C}__app{order:2; gap:4px}
+  .${C}__app [data-toolbar-control]{width:28px; height:28px}
   .${C}__break{display:block; order:3; flex-basis:100%; height:0}
   .${C}__watch > *,.${C}__compare,.${C}__seg{order:4}
   .${C} .${C}__watch-why{order:5; flex-basis:100%; white-space:normal}
@@ -195,24 +202,16 @@ export function toolbarCss(shell: string): string {
 .${shell}__notices > .${C}__load{display:contents}
 .${shell}__notices .peekover-remote-load{display:block; width:100%; box-sizing:border-box; margin:0; padding:.55rem 1rem; text-align:left;
   font:600 13px/1.45 var(--sans); color:var(--ink); background:var(--panel); border:0; border-bottom:1px solid var(--line); cursor:pointer}
-.${shell}__notices .${C}__notice{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px}
-.${shell}__notices .${C}__notice[hidden]{display:none}
-.${C}__notice p{margin:0; flex:1 1 300px}
-.${C}__notice-link{font:inherit; font-weight:600; color:var(--ink); background:none; border:0; padding:0; text-decoration:underline; cursor:pointer}
-.${C}__notice-ok{font:600 12.5px/1 var(--sans); color:var(--ink); background:var(--paper); border:1px solid var(--line);
-  border-radius:8px; padding:7px 11px; cursor:pointer; flex:none}
 `;
 }
 
 /** What the shell holds. */
 export interface ToolbarController {
   readonly element: HTMLElement;
-  /** Add one app control to the right-hand group, in the mock's order: `el` is what is placed (the
-   *  button, or the wrapper that holds it and its panel) and `trigger` the button the "⋯" menu's
-   *  item activates. */
+  /** Add one app control to the right-hand group, in order: `el` is what is placed (the button, or the wrapper
+   *  that holds it and its panel) and `trigger` its icon button. */
   addAppControl(el: HTMLElement, trigger: HTMLButtonElement): void;
-  /** Return focus to an app control's trigger as its panel closes — or to "⋯" when the trigger is
-   *  behind it (the compact toolbar). */
+  /** Return focus to an app control's trigger as its panel closes (shown at every width since 0.1.2). */
   focusTrigger(trigger: HTMLElement): void;
   /** The Edit segment — where focus goes back after the unsaved-changes question is escaped. */
   readonly editSegment: HTMLButtonElement;
@@ -230,19 +229,6 @@ export interface ToolbarController {
   /** 4.5 (ruling D): move the bound host's remote-images load bar, if its mount built one, from the
    *  reader's shadow root into the notice area. The shell calls it after every app-page mount. */
   adoptChrome(host: HTMLElement): void;
-  /** 4.5 (D-8): wire the one-time snapshot notice — whether it was dismissed, what "Got it" does
-   *  (remembers it), what "Stored data" does (opens the panel), whether capture is on. */
-  configureSnapshotNotice(notice: SnapshotNoticeWiring): void;
-  /** Re-evaluate the snapshot notice (after a wipe, a capture toggle, or the dismissal loading). */
-  refreshNotices(): void;
-}
-
-/** What the shell hands the toolbar for the one-time snapshot notice (D-8). */
-export interface SnapshotNoticeWiring {
-  dismissed(): boolean;
-  dismiss(): void;
-  captureOn(): boolean;
-  openStoredData(): void;
 }
 
 /** Build the toolbar skeleton. */
@@ -300,9 +286,8 @@ export function createToolbar(doc: Document): ToolbarController {
   const compareSlot = doc.createElement('span');
   compareSlot.className = `${C}__compare`;
 
-  // 4.4 — the Files slot, the compact toolbar's row break, and the right-hand group with "⋯" and
-  // its menu. 4.8 — the slot holds "Files", shown only while the folder pane is an overlay (the
-  // shell wires it: `filesButton`).
+  // 4.4 — the Files slot, the compact toolbar's row break, and the right-hand group. 4.8 — the slot
+  // holds "Files", shown only while the folder pane is an overlay (the shell wires it: `filesButton`).
   const filesSlot = doc.createElement('span');
   filesSlot.className = `${C}__files`;
   const filesButton = doc.createElement('button');
@@ -316,106 +301,27 @@ export function createToolbar(doc: Document): ToolbarController {
   rowBreak.setAttribute('aria-hidden', 'true');
   const app = doc.createElement('div');
   app.className = `${C}__app`;
-  const more = doc.createElement('button');
-  more.type = 'button';
-  more.className = `${C}__more`;
-  more.textContent = '⋯';
-  more.setAttribute('aria-haspopup', 'menu');
-  more.setAttribute('aria-expanded', 'false');
-  more.setAttribute('aria-label', 'More: theme, code theme, stored data, export, setup guide');
-  const menu = doc.createElement('div');
-  menu.className = `${C}__menu`;
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', 'More');
-  menu.hidden = true;
-  // 6.1 (D-11) — the setup guide, last in the right-hand group; behind "⋯" when compact. A new tab, so
-  // an open folder or an unsaved edit on this page is not navigated away from.
+  // 6.1 (D-11) — the setup guide, last in the right-hand group, an icon since 0.1.2. A new tab, so an
+  // open folder or an unsaved edit on this page is not navigated away from.
   const guide = doc.createElement('a');
   guide.className = `${C}__guide`;
   guide.href = '/onboarding.html';
   guide.target = '_blank';
   guide.rel = 'noopener';
-  guide.textContent = 'Setup guide';
+  iconLabel(guide, 'guide', 'Setup guide', `${C}__icon`);
   guide.dataset.toolbarControl = 'guide';
   app.append(guide);
 
-  element.append(filesSlot, brand, file, badgeSlot, watchSlot, compareSlot, rowBreak, seg, app, more, menu);
+  element.append(filesSlot, brand, file, badgeSlot, watchSlot, compareSlot, rowBreak, seg, app);
 
-  const triggers: HTMLButtonElement[] = [];
+  let controls = 0;
   function addAppControl(el: HTMLElement, trigger: HTMLButtonElement): void {
-    trigger.dataset.toolbarControl = String(triggers.length);
-    triggers.push(trigger);
+    trigger.dataset.toolbarControl = String(controls++);
     app.insertBefore(el, guide);
   }
-  const visible = (el: HTMLElement): boolean => el.getClientRects().length > 0;
-  const items = (): HTMLButtonElement[] =>
-    [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].filter((b) => !b.disabled);
-
-  function closeMenu(returnFocus: boolean): void {
-    if (menu.hidden) return;
-    menu.hidden = true;
-    menu.replaceChildren();
-    more.setAttribute('aria-expanded', 'false');
-    if (returnFocus) more.focus();
-  }
-  function openMenu(): void {
-    menu.replaceChildren(
-      ...triggers.map((trigger) => {
-        const item = doc.createElement('button');
-        item.type = 'button';
-        item.setAttribute('role', 'menuitem');
-        item.tabIndex = -1;
-        item.dataset.control = trigger.dataset.toolbarControl;
-        item.textContent = trigger.textContent;
-        item.disabled = trigger.disabled;
-        item.addEventListener('click', () => {
-          closeMenu(false);
-          trigger.click(); // the same button, so the same panel, opened as at wide widths
-        });
-        return item;
-      }),
-    );
-    const guideItem = doc.createElement('button');
-    guideItem.type = 'button';
-    guideItem.setAttribute('role', 'menuitem');
-    guideItem.tabIndex = -1;
-    guideItem.dataset.control = 'guide';
-    guideItem.textContent = guide.textContent;
-    guideItem.addEventListener('click', () => {
-      closeMenu(false);
-      guide.click(); // the same link, so the same new tab
-    });
-    menu.append(guideItem);
-    menu.hidden = false;
-    more.setAttribute('aria-expanded', 'true');
-    items()[0]?.focus();
-  }
-  more.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu(true)));
-  menu.addEventListener('keydown', (event) => {
-    const list = items();
-    const at = list.indexOf(doc.activeElement as HTMLButtonElement);
-    const go = (i: number): void => {
-      event.preventDefault();
-      list[(i + list.length) % list.length]?.focus();
-    };
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      closeMenu(true);
-    } else if (event.key === 'ArrowDown' || (event.key === 'Tab' && !event.shiftKey)) go(at + 1);
-    else if (event.key === 'ArrowUp' || (event.key === 'Tab' && event.shiftKey)) go(at - 1);
-    else if (event.key === 'Home') go(0);
-    else if (event.key === 'End') go(list.length - 1);
-  });
-  doc.addEventListener('pointerdown', (event) => {
-    const target = event.target as Node | null;
-    if (!menu.hidden && target && !menu.contains(target) && !more.contains(target)) closeMenu(false);
-  });
 
   function focusTrigger(trigger: HTMLElement): void {
-    if (!trigger.isConnected) return;
-    if (visible(trigger)) trigger.focus();
-    else if (visible(more)) more.focus();
+    if (trigger.isConnected) trigger.focus();
   }
 
   // The notice area: the watch note (always built; it hides itself with nothing to say) and,
@@ -424,34 +330,10 @@ export function createToolbar(doc: Document): ToolbarController {
   notices.className = 'peekover-app__notices';
   const statusSlot = doc.createElement('div');
   statusSlot.className = `${C}__status`;
-  // 4.5 (D-8) — the one-time snapshot notice: the capture disclosure's own words, a "Stored data"
-  // link and "Got it". Shown while the open document is watched with capture on, until dismissed;
-  // the Stored data panel carries the same clauses permanently. `role="status"`, in the page flow.
-  const notice = doc.createElement('div');
-  notice.className = `${C}__notice`;
-  notice.setAttribute('role', 'status');
-  notice.hidden = true;
-  const noticeText = doc.createElement('p');
-  const storedLink = doc.createElement('button');
-  storedLink.type = 'button';
-  storedLink.className = `${C}__notice-link`;
-  storedLink.textContent = 'Stored data';
-  noticeText.append(`${DISCLOSURE_TEXT} `, storedLink);
-  const gotIt = doc.createElement('button');
-  gotIt.type = 'button';
-  gotIt.className = `${C}__notice-ok`;
-  gotIt.textContent = 'Got it';
-  notice.append(noticeText, gotIt);
-  let wiring: SnapshotNoticeWiring | null = null;
-  storedLink.addEventListener('click', () => wiring?.openStoredData());
-  gotIt.addEventListener('click', () => {
-    wiring?.dismiss();
-    refreshNotices();
-  });
   // 4.5 (ruling D) — the remote-images load bar, adopted from the reader on the app page.
   const loadSlot = doc.createElement('div');
   loadSlot.className = `${C}__load`;
-  notices.append(notice, buildWatchNote(), loadSlot, statusSlot);
+  notices.append(buildWatchNote(), loadSlot, statusSlot);
   let comparePill: HTMLButtonElement | null = null;
   let compareStatus: HTMLElement | null = null;
   // 4.5 (the human's ruling on census C130): Compare's picker drops in a box of its own, and WHILE THE PICKER IS
@@ -487,11 +369,6 @@ export function createToolbar(doc: Document): ToolbarController {
     else delete pill.dataset.diffOpen;
   }
 
-  function refreshNotices(): void {
-    const watching = host?.getAttribute('data-watch') === 'active';
-    notice.hidden = !(wiring && watching && wiring.captureOn() && !wiring.dismissed());
-  }
-
   function adoptChrome(from: HTMLElement): void {
     if (from !== host) return;
     const bar = from.shadowRoot?.querySelector('.peekover-remote-load');
@@ -499,7 +376,6 @@ export function createToolbar(doc: Document): ToolbarController {
   }
 
   function sync(): void {
-    refreshNotices();
     const mode = host?.getAttribute('data-mode') ?? null;
     // `data-diff="active"` is diffView's flag (its DIFF_HOST_ATTR); not imported — the diff import
     // fence keeps diffView appShell's alone (diffImportFence: Clause C).
@@ -579,7 +455,7 @@ export function createToolbar(doc: Document): ToolbarController {
     dot.setAttribute('aria-hidden', 'true');
     const text = doc.createElement('span');
     text.className = `${WATCH_CONTROL_CLASS}__text`;
-    text.textContent = 'Watch this file';
+    text.textContent = WATCH_LABEL;
     off.append(dot, text);
     const why = doc.createElement('span');
     why.id = reasonId;
@@ -602,10 +478,5 @@ export function createToolbar(doc: Document): ToolbarController {
     addAppControl,
     focusTrigger,
     adoptChrome,
-    configureSnapshotNotice: (w) => {
-      wiring = w;
-      refreshNotices();
-    },
-    refreshNotices,
   };
 }

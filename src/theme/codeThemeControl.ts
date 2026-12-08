@@ -119,11 +119,14 @@ function ensureSubscribed(): void {
  * Selecting a row: persist (`saveSettings`), repaint every rendered block on this page
  * (`reapplyCodeTheme`), close the popover, re-label the trigger — the module header's "PERSIST,
  * THEN REPAINT" order.
+ *
+ * `inline` (0.1.2, D1): the list alone, always shown, no trigger and no popover — the app page's Appearance menu
+ * holds it under its "Code theme" heading. Selecting a row is the same persist-then-repaint.
  */
-export function buildCodeThemeControl(): HTMLElement {
+export function buildCodeThemeControl({ inline = false }: { inline?: boolean } = {}): HTMLElement {
   const root = document.createElement('div');
   root.className = 'peekover-code-theme-control';
-  root.style.position = 'relative';
+  if (!inline) root.style.position = 'relative';
 
   const trigger = document.createElement('button');
   trigger.type = 'button';
@@ -135,9 +138,10 @@ export function buildCodeThemeControl(): HTMLElement {
   picker.className = CODE_THEME_PICKER_CLASS;
   picker.setAttribute('role', 'listbox');
   picker.setAttribute('aria-label', ARIA_PICKER_LABEL);
-  picker.hidden = true;
+  picker.hidden = !inline;
 
   function closePicker(): void {
+    if (inline) return; // the list IS the control: it stays, its holder decides when it closes
     picker.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
   }
@@ -168,7 +172,8 @@ export function buildCodeThemeControl(): HTMLElement {
     trigger.setAttribute('aria-expanded', 'true');
   });
 
-  root.append(trigger, picker);
+  if (inline) root.append(picker);
+  else root.append(trigger, picker);
   controls.add(root);
   ensureSubscribed();
   syncControl(root, currentSettings().codeTheme);

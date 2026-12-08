@@ -265,8 +265,9 @@ describe('wipeAll + describeStored include settings (real engine)', () => {
     const beforeText = before.lines.join(' ');
     expect(beforeText).toContain('display settings');
     // 006 task 1.4 re-scoped the settings line: the "no file contents" fragment (part of the
-    // now-false store-wide claim) was dropped; it still discloses the on-device home.
-    expect(beforeText).toContain('stored on-device');
+    // now-false store-wide claim) was dropped. 0.1.2 (D6, approved 2026-12-08): the panel's note states the
+    // on-device home once, so the line drops its own "— stored on-device" ending. KEEPS: the row is disclosed.
+    expect(before.lines).toContain('Theme / display settings.');
 
     // The wipe-all control erases settings too.
     await wipeAll();

@@ -133,7 +133,8 @@ describe('4.1 — the toolbar skeleton on the app page', () => {
     // KEEPS: the skeleton's parts in the mock's order (4.1's own test). RE-SPELLED at 4.2: the badge,
     // Watch and Compare slots sit between the file name and Read / Raw.
     // RE-SPELLED again at 4.4 (C362): the Files slot leads (empty until 4.8), and the row break, the
-    // app controls' group, "⋯" and its menu follow Read · Edit · Raw.
+    // app controls' group, "⋯" and its menu follow Read · Edit · Raw. RE-SPELLED at 0.1.2 (D2): "⋯" and its menu
+    // are gone; the app controls' group of icons ends the toolbar.
     expect([...toolbar().children].map((el) => el.className.split(' ')[0])).toEqual([
       `${C}__files`,
       `${C}__brand`,
@@ -144,8 +145,6 @@ describe('4.1 — the toolbar skeleton on the app page', () => {
       `${C}__break`,
       `${C}__seg`,
       `${C}__app`,
-      `${C}__more`,
-      `${C}__menu`,
     ]);
     expect(toolbar().querySelector(`.${C}__brand`)?.textContent).toBe('Peekover');
     expect(toolbar().querySelector(`.${C}__mark`)).not.toBeNull();
@@ -240,14 +239,15 @@ describe('4.1 — the toolbar skeleton on the app page', () => {
 describe('4.1 — the header panels stay inside the window, their rows reachable', () => {
   const PANELS = [
     { name: 'Export', toggle: '.peekover-app__export-toggle', panel: '.peekover-app__export-slot', rows: '.peekover-app__export-slot button' },
-    { name: 'Code theme', toggle: '.peekover-code-theme-toggle', panel: '.peekover-code-theme-picker', rows: '.peekover-code-theme-picker__item' },
+    // 0.1.2 (D1): the Code theme list lives in the Appearance panel, with the Theme choice above it.
+    { name: 'Appearance', toggle: '.peekover-appearance__toggle', panel: '.peekover-appearance__panel', rows: '.peekover-appearance__panel button' },
     { name: 'Stored data', toggle: '.peekover-app__storage-toggle', panel: '.peekover-app__storage-slot', rows: '.peekover-app__storage-slot button' },
     // 4.2 — the toolbar's Compare picker joins the same property.
     { name: 'Compare', toggle: '.peekover-toolbar .peekover-diff-affordance', panel: '.peekover-toolbar .peekover-diff-picker', rows: '.peekover-toolbar .peekover-diff-picker__item' },
   ];
 
   const cases = [414, 1080, 1440].flatMap((w) => (['light', 'dark'] as const).map((t) => [w, t] as const));
-  it.each(cases)('at %i px, %s: Export, Code theme, Stored data and Compare open fully inside the viewport', async (width, theme) => {
+  it.each(cases)('at %i px, %s: Export, Appearance, Stored data and Compare open fully inside the viewport', async (width, theme) => {
     await page.viewport(width, 900);
     await openShell();
     await open('alpha.md');
@@ -262,7 +262,8 @@ describe('4.1 — the header panels stay inside the window, their rows reachable
       await until(() => !toggle.disabled);
       // KEEPS: each panel, opened the way a user opens it, lies inside the window with every row
       // reachable (4.1's own test; C364). RE-SPELLED at 4.4: at ≤ 863 px the four app controls are behind
-      // "⋯", so the panel is opened from its menu item there; Compare stays in the toolbar.
+      // "⋯", so the panel is opened from its menu item there; Compare stays in the toolbar. RE-SPELLED at 0.1.2
+      // (D2): no "⋯" — every trigger is shown at every width, and is clicked.
       await openFromToolbar(toggle, p.name);
       const panel = await until(() => {
         const el = container.querySelector<HTMLElement>(p.panel);
@@ -553,27 +554,30 @@ describe('4.3 — "Editor unavailable" on the Edit segment (ruling E)', () => {
 // "⋯": the wordmark is hidden, the file name truncates, the badge reads "Agent file", and the toolbar
 // keeps two rows in every state — row 1 the mark, the file name, the badge and "⋯"; row 2 Watch,
 // Compare and Read · Edit · Raw. The menu's items open the same panels the buttons do.
+//
+// 0.1.2 UI TEXT (D1, D2; `specs/0.1.2-ui-text/mini.md`): the app controls are four icons — Appearance (Theme and
+// Code theme in one panel), Stored data, Export, Setup guide — named by visually hidden text and shown as a tooltip
+// on hover and keyboard focus. They fit row 1 at 414 px, so "⋯" and its menu are gone. KEEPS below: two rows in
+// every compact state, the order on each row, the word hidden, the badge "Agent file", the long name truncating,
+// tab order = reading order, one theme control for shell and reader, a panel opened at 414 px inside the window
+// with focus returned on close. RE-SPELLED: the controls' names (icons now) and where they sit at ≤ 863 px.
 
 const appGroup = () => toolbar().querySelector<HTMLElement>(`.${C}__app`)!;
-const more = () => toolbar().querySelector<HTMLButtonElement>(`.${C}__more`)!;
-const menu = () => toolbar().querySelector<HTMLElement>(`.${C}__menu`)!;
-const menuItems = () => [...menu().querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
 const shown = (el: Element | null | undefined): boolean => {
   if (!el) return false;
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
 };
+const appearanceToggle = () => toolbar().querySelector<HTMLButtonElement>('.peekover-appearance__toggle')!;
+const appearancePanel = () => toolbar().querySelector<HTMLElement>('.peekover-appearance__panel')!;
+/** The app controls, in DOM order: the three buttons and the guide's link. */
+const appControls = () => [...appGroup().querySelectorAll<HTMLElement>('[data-toolbar-control]')];
+const APP_NAMES = ['Appearance', 'Stored data', 'Export', 'Setup guide'];
 
-/** Open an app control's panel as a user would at this width: its own button, or its "⋯" item. */
+/** Open an app control's panel as a user would: its own button, shown at every width since 0.1.2. */
 async function openFromToolbar(toggle: HTMLElement, name: string): Promise<void> {
-  if (shown(toggle)) {
-    toggle.click();
-    return;
-  }
-  expect(shown(more()), `${name}: hidden, so "⋯" must be offered`).toBe(true);
-  more().click();
-  const item = await until(() => menuItems().find((b) => b.dataset.control === toggle.dataset.toolbarControl));
-  item.click();
+  expect(shown(toggle), `${name}: its button is shown`).toBe(true);
+  toggle.click();
 }
 
 /** The toolbar's laid-out items and the distinct rows they sit on (tops within 6 px are one row). */
@@ -591,21 +595,20 @@ function rowsOf(): { rows: number; tops: number[] } {
 }
 
 describe('4.4 — the app controls in the toolbar, above 863 px', () => {
-  it.each([1080, 1440])('at %i px they sit in the right-hand group in the mock\'s order, no "⋯"; keyboard order runs left to right', async (width) => {
+  it.each([1080, 1440])('at %i px they sit in the right-hand group, in order, as icons; keyboard order runs left to right', async (width) => {
     await page.viewport(width, 900);
     await openShell();
     await open('alpha.md');
     await document.fonts.ready;
-    const labels = [...appGroup().querySelectorAll<HTMLElement>('button')].filter(shown).map((b) => b.textContent ?? '');
-    expect(labels.map((l) => l.replace(/:.*/, ':'))).toEqual(['Theme:', 'Code theme:', 'Stored data', 'Export']);
-    expect(shown(more()), 'no "⋯" above the compact breakpoint').toBe(false);
+    // RE-SPELLED at 0.1.2 (D1, D2): four icons, each named by its hidden text; no "⋯" exists at all.
+    expect(appControls().filter(shown).map((b) => b.textContent)).toEqual(APP_NAMES);
+    expect(toolbar().querySelector(`.${C}__more, .${C}__menu`), 'no "⋯" and no menu').toBeNull();
     expect(container.querySelector('.peekover-app__header')!.contains(appGroup())).toBe(true);
-    expect(toolbar().contains(container.querySelector('.peekover-app__theme-toggle'))).toBe(true);
     const tb = toolbar().getBoundingClientRect();
     expect(Math.abs(appGroup().getBoundingClientRect().right - tb.right), 'the group ends at the toolbar\'s right edge').toBeLessThan(2);
 
     // Tab order = reading order: the focusable controls, in DOM order, run left to right, row by row.
-    const focusable = [...toolbar().querySelectorAll<HTMLElement>('button')].filter((b) => shown(b) && !(b as HTMLButtonElement).disabled);
+    const focusable = [...toolbar().querySelectorAll<HTMLElement>('button, a[href]')].filter((b) => shown(b) && !(b as HTMLButtonElement).disabled);
     const reading = [...focusable].sort((a, b) => {
       const ra = a.getBoundingClientRect();
       const rb = b.getBoundingClientRect();
@@ -614,28 +617,103 @@ describe('4.4 — the app controls in the toolbar, above 863 px', () => {
     expect(focusable.map((b) => b.textContent)).toEqual(reading.map((b) => b.textContent));
   });
 
+  it('each icon is a 32 px drawn svg (28 px when compact), hidden from assistive tech, its name the hidden text, its tooltip the same words', async () => {
+    await page.viewport(1440, 900);
+    await openShell();
+    await open('alpha.md');
+    for (const control of appControls()) {
+      const name = control.textContent ?? '';
+      const r = control.getBoundingClientRect();
+      expect([Math.round(r.width), Math.round(r.height)], `${name}: a 32 px target`).toEqual([32, 32]);
+      const svg = control.querySelector('svg')!;
+      expect(svg, `${name}: an inline svg`).not.toBeNull();
+      expect(svg.getAttribute('aria-hidden'), `${name}: the drawing is decorative`).toBe('true');
+      expect(svg.querySelector('*'), `${name}: the svg draws something`).not.toBeNull();
+      const text = control.querySelector('.peekover-vh')!;
+      expect(text.textContent, `${name}: named by its hidden text`).toBe(name);
+      const tr = text.getBoundingClientRect();
+      expect(tr.width <= 1 && tr.height <= 1, `${name}: the text is not painted`).toBe(true);
+      expect(control.dataset.tip, `${name}: the tooltip says the name`).toBe(name);
+    }
+  });
+
+  it('the tooltip shows on keyboard focus, not before; the open control shows its panel instead', async () => {
+    await page.viewport(1440, 900);
+    await openShell();
+    await open('alpha.md');
+    const exportBtn = container.querySelector<HTMLButtonElement>('.peekover-app__export-toggle')!;
+    await until(() => !exportBtn.disabled);
+    const tip = (el: Element) => getComputedStyle(el, '::after');
+    expect(tip(exportBtn).visibility, 'no tooltip at rest').toBe('hidden');
+    // Keyboard focus (`:focus-visible`): Tab from the control before it.
+    container.querySelector<HTMLButtonElement>('.peekover-app__storage-toggle')!.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(exportBtn);
+    await until(() => tip(exportBtn).visibility === 'visible');
+    // Chromium resolves the generated content; Firefox reports the declaration as written. Both draw the name.
+    expect(['"Export"', 'attr(data-tip)']).toContain(tip(exportBtn).content);
+    expect(exportBtn.dataset.tip).toBe('Export');
+    const box = exportBtn.getBoundingClientRect();
+    expect(getComputedStyle(exportBtn).outlineStyle, 'a visible focus ring').toBe('solid');
+    expect(box.right <= innerWidth + 0.5, 'inside the window').toBe(true);
+    appearanceToggle().click();
+    await until(() => shown(appearancePanel()));
+    expect(tip(appearanceToggle()).display, 'an open control shows its panel, not its tooltip').toBe('none');
+  });
+
   it('the one theme control themes the shell and the reader together, on computed tokens', async () => {
     await page.viewport(1280, 900);
     await openShell();
     const host = await open('alpha.md');
-    const theme = toolbar().querySelector<HTMLButtonElement>('.peekover-app__theme-toggle')!;
     const shell = container.querySelector<HTMLElement>('.peekover-app')!;
     const paper = (el: Element) => getComputedStyle(el).getPropertyValue('--paper').trim();
-    for (let i = 0; i < 3 && theme.textContent !== 'Theme: Dark'; i += 1) theme.click();
-    expect(theme.textContent).toBe('Theme: Dark');
+    // RE-SPELLED at 0.1.2 (D1): Theme is a choice in the Appearance panel (Auto · Light · Dark), not a cycle.
+    appearanceToggle().click();
+    const choice = (label: string) =>
+      [...appearancePanel().querySelectorAll<HTMLButtonElement>('[data-theme]')].find((b) => b.textContent === label)!;
+    expect([...appearancePanel().querySelectorAll('[data-theme]')].map((b) => b.textContent)).toEqual(['Auto', 'Light', 'Dark']);
+    choice('Dark').click();
+    expect(choice('Dark').getAttribute('aria-pressed')).toBe('true');
+    expect(choice('Auto').getAttribute('aria-pressed')).toBe('false');
     await sleep(100);
     const reader = getComputedStyle(host.shadowRoot!.querySelector('.peekover-reader')!).getPropertyValue('--paper').trim();
     expect(reader, 'the reader follows the toolbar\'s theme control').toBe(paper(shell));
-    theme.click(); // Dark → Auto
-    for (let i = 0; i < 3 && theme.textContent !== 'Theme: Light'; i += 1) theme.click();
+    choice('Light').click();
     await sleep(100);
     const light = getComputedStyle(host.shadowRoot!.querySelector('.peekover-reader')!).getPropertyValue('--paper').trim();
     expect(light).toBe(paper(shell));
     expect(light, 'and the two picks really differ').not.toBe(reader);
   });
+
+  it('the Appearance panel: Enter opens it, Tab reaches its choices, Escape closes it to its button, a press outside closes it', async () => {
+    await page.viewport(1440, 900);
+    await openShell();
+    await open('alpha.md');
+    const toggle = appearanceToggle();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe(appearancePanel().id);
+    toggle.focus();
+    await userEvent.keyboard('{Enter}');
+    await until(() => shown(appearancePanel()));
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    await userEvent.tab();
+    // Firefox makes a scrolling box a tab stop of its own (the panel scrolls once the code-theme list overflows
+    // it): there, the first Tab lands on the panel, the named group, and the next on the first choice.
+    if (document.activeElement === appearancePanel()) await userEvent.tab();
+    expect((document.activeElement as HTMLElement).textContent, 'Tab moves into the panel, to its first choice').toBe('Auto');
+    expect(appearancePanel().querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('Code theme');
+    await userEvent.keyboard('{Escape}');
+    await until(() => !shown(appearancePanel()));
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement, 'Escape returns focus to the button').toBe(toggle);
+    toggle.click();
+    await until(() => shown(appearancePanel()));
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await until(() => !shown(appearancePanel()));
+  });
 });
 
-describe('4.4 — the compact toolbar at ≤ 863 px ("⋯"; two rows in every state)', () => {
+describe('4.4 — the compact toolbar at ≤ 863 px (two rows in every state; the icons in row 1 since 0.1.2)', () => {
   const STATES: { name: string; file: string; arrange?: (host: HTMLElement) => Promise<void> }[] = [
     { name: 'reading', file: 'alpha.md' },
     { name: 'an agent file (the widest)', file: 'CLAUDE.md' },
@@ -655,7 +733,7 @@ describe('4.4 — the compact toolbar at ≤ 863 px ("⋯"; two rows in every st
   ];
   const cases = [414, 860, 863].flatMap((w) => STATES.map((s) => [w, s.name, s] as const));
 
-  it.each(cases)('at %i px, %s: two rows; the word hidden, the app controls behind "⋯"', async (width, _name, state) => {
+  it.each(cases)('at %i px, %s: two rows; the word hidden, the icons ending row 1', async (width, _name, state) => {
     await page.viewport(width, 900);
     await openShell();
     const host = await open(state.file);
@@ -664,19 +742,17 @@ describe('4.4 — the compact toolbar at ≤ 863 px ("⋯"; two rows in every st
     await sleep(60);
     const { rows, tops } = rowsOf();
     expect(rows, `rows at ${tops.join(', ')}`).toBe(2);
-    expect(shown(more()), '"⋯" is offered').toBe(true);
     expect(shown(toolbar().querySelector(`.${C}__word`)), 'no wordmark beside the mark').toBe(false);
-    for (const sel of ['.peekover-app__theme-toggle', '.peekover-code-theme-toggle', '.peekover-app__storage-toggle', '.peekover-app__export-toggle']) {
-      expect(shown(container.querySelector(sel)), `${sel} is behind "⋯"`).toBe(false);
-    }
-    // The mock's order on each row, left to right: row 1 the mark, the file name, the badge, "⋯";
+    // RE-SPELLED at 0.1.2 (D2): every app control is shown, an icon, in row 1 — nothing is behind a menu.
+    expect(appControls().filter(shown).map((b) => b.textContent), 'every icon is shown').toEqual(APP_NAMES);
+    // The order on each row, left to right: row 1 the mark, the file name, the badge, the icons;
     // row 2 Watch, Compare, Read · Edit · Raw.
     const rowOf = (el: Element): number => (el.getBoundingClientRect().top < (tops[0] + tops[1]) / 2 ? 1 : 2);
     const seq = [
       ['mark', toolbar().querySelector(`.${C}__brand`)],
       ['file', toolbar().querySelector(`.${C}__file`)],
       ['badge', toolbar().querySelector('.peekover-agent-badge')],
-      ['⋯', more()],
+      ...appControls().map((el) => [el.textContent ?? '', el] as const),
       ['Watch', tbWatch()],
       ['Compare', tbCompare()],
       ['Read · Edit · Raw', toolbar().querySelector(`.${C}__seg`)],
@@ -685,9 +761,9 @@ describe('4.4 — the compact toolbar at ≤ 863 px ("⋯"; two rows in every st
     const byScreen = [...seq]
       .sort(([, a], [, b]) => rowOf(a) - rowOf(b) || a.getBoundingClientRect().left - b.getBoundingClientRect().left)
       .map(([n, el]) => `${rowOf(el)}:${n}`);
-    expect(byScreen, 'each row, left to right, in the mock\'s order').toEqual(placed);
+    expect(byScreen, 'each row, left to right, in order').toEqual(placed);
     expect(placed.filter((s) => s.startsWith('1:')).map((s) => s.slice(2)), 'row 1').toEqual(
-      ['mark', 'file', 'badge', '⋯'].filter((n) => seq.some(([m]) => m === n)),
+      ['mark', 'file', 'badge', ...APP_NAMES].filter((n) => seq.some(([m]) => m === n)),
     );
     const r = toolbar().getBoundingClientRect();
     expect(r.right <= innerWidth + 0.5 && r.left >= -0.5, 'inside the window').toBe(true);
@@ -702,61 +778,18 @@ describe('4.4 — the compact toolbar at ≤ 863 px ("⋯"; two rows in every st
     }
   });
 
-  it.each([414, 860])('at %i px "⋯" is a menu button: Enter opens it on the first item; arrows, Home / End and Tab move; Escape closes to "⋯"', async (width) => {
-    await page.viewport(width, 900);
-    await openShell();
-    await open('alpha.md');
-    expect(more().getAttribute('aria-haspopup')).toBe('menu');
-    expect(more().getAttribute('aria-expanded')).toBe('false');
-    more().focus();
-    await userEvent.keyboard('{Enter}');
-    await until(() => shown(menu()));
-    expect(more().getAttribute('aria-expanded')).toBe('true');
-    expect(menu().getAttribute('role')).toBe('menu');
-    const items = menuItems();
-    // KEEPS: the menu holds the app controls in the mock's order. RE-SPELLED at 6.1: "Setup guide" joins last (D-11).
-    expect(items.map((b) => (b.textContent ?? '').replace(/:.*/, ':'))).toEqual(['Theme:', 'Code theme:', 'Stored data', 'Export', 'Setup guide']);
-    const last = items.length - 1;
-    expect(document.activeElement, 'focus moves to the first item').toBe(items[0]);
-    await userEvent.keyboard('{ArrowDown}');
-    expect(document.activeElement).toBe(items[1]);
-    await userEvent.keyboard('{End}');
-    expect(document.activeElement).toBe(items[last]);
-    await userEvent.keyboard('{ArrowDown}');
-    expect(document.activeElement, 'ArrowDown wraps').toBe(items[0]);
-    await userEvent.keyboard('{ArrowUp}');
-    expect(document.activeElement, 'ArrowUp wraps').toBe(items[last]);
-    await userEvent.keyboard('{Home}');
-    expect(document.activeElement).toBe(items[0]);
-    await userEvent.tab();
-    expect(document.activeElement, 'Tab moves through it too').toBe(items[1]);
-    await userEvent.tab({ shift: true });
-    expect(document.activeElement).toBe(items[0]);
-    await userEvent.keyboard('{Escape}');
-    await until(() => !shown(menu()));
-    expect(more().getAttribute('aria-expanded')).toBe('false');
-    expect(document.activeElement, 'Escape returns focus to "⋯"').toBe(more());
-
-    // Space opens it too; a click outside closes it.
-    await userEvent.keyboard(' ');
-    await until(() => shown(menu()));
-    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    await until(() => !shown(menu()));
-  });
-
-  it('a menu item opens the same panel its button does — Export, inside the window — and the menu closes; closing Export returns focus to "⋯"', async () => {
+  it('at 414 px Export opens from its icon, inside the window; Escape closes it and returns focus to the icon', async () => {
     await page.viewport(414, 900);
     await openShell();
     await open('alpha.md');
-    more().click();
-    const exportItem = await until(() => menuItems().find((b) => b.textContent === 'Export'));
-    exportItem.click();
+    const exportBtn = container.querySelector<HTMLButtonElement>('.peekover-app__export-toggle')!;
+    await until(() => !exportBtn.disabled);
+    exportBtn.click();
     const panel = await until(() => container.querySelector<HTMLElement>('.peekover-app__export-slot:not(:empty)'));
-    expect(shown(menu()), 'the menu closed').toBe(false);
     const r = panel.getBoundingClientRect();
     expect(r.left >= -0.5 && r.right <= innerWidth + 0.5, `panel [${Math.round(r.left)}, ${Math.round(r.right)}] inside the window`).toBe(true);
     await userEvent.keyboard('{Escape}');
     await until(() => !container.querySelector('.peekover-app__export-slot:not(:empty)'));
-    expect(document.activeElement, 'its button is behind "⋯", so focus returns there').toBe(more());
+    expect(document.activeElement, 'focus returns to the Export icon').toBe(exportBtn);
   });
 });

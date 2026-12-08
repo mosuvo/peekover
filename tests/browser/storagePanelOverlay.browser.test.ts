@@ -391,11 +391,16 @@ describe('013 task 5.4 — the header panels: card, header row, buttons, rows (l
       expectText(panel, `Export (${theme})`);
     });
 
+    // 0.1.2 (D1, approved 2026-12-08): the code-theme list sits inline in the Appearance panel. KEEPS: the card, the
+    // option look, the chosen option, the hover ratio. RE-SPELLED: the card is the Appearance panel (the list inside
+    // it draws no card of its own), opened from its icon.
     it(`the code-theme picker — ${theme}`, async () => {
       const c = await shellWithFile(theme);
-      c.querySelector<HTMLButtonElement>('.peekover-code-theme-toggle')!.click();
-      const picker = await waitFor(() => c.querySelector<HTMLElement>('.peekover-code-theme-picker:not([hidden])'));
-      expectCard(c, picker, 'code-theme picker', '12px');
+      c.querySelector<HTMLButtonElement>('.peekover-appearance__toggle')!.click();
+      const card = await waitFor(() => c.querySelector<HTMLElement>('.peekover-appearance__panel:not([hidden])'));
+      expectCard(c, card, 'Appearance panel', '12px');
+      const picker = card.querySelector<HTMLElement>('.peekover-code-theme-picker')!;
+      expect(getComputedStyle(picker).borderTopStyle, 'the inline list: no second card').toBe('none');
       const item = picker.querySelector<HTMLButtonElement>('.peekover-code-theme-picker__item[aria-selected="false"]')!;
       const cs = getComputedStyle(item);
       expect(`${cs.color} ${cs.fontSize} ${cs.borderTopLeftRadius}`, 'an option: the toolbar mock picker row').toBe(`${token(c, 'color', 'var(--ink)')} 13px 7px`);

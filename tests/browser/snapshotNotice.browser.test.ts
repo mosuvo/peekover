@@ -8,6 +8,8 @@
 // - the ONE-TIME snapshot notice (D-8): shown while the open document is watched with capture on,
 //   until "Got it"; the dismissal is its own settings-store row (`notices`, G-15), so "Wipe all data"
 //   brings it back (D-12); the Stored data panel states every clause it states, dismissed or not (Q13);
+//   REMOVED at 0.1.2 (D5, approved 2026-12-08): no notice; the Stored data panel states it, once; the old
+//   dismissal row is deleted when the app page opens, so the panel lists everything Peekover holds;
 // - the watch note (ruling A, from 4.2) and the remote-images load bar (ruling D).
 //
 // Both engines. The save re-render needs a writable file handle: that arm is Chromium's (the origin
@@ -19,7 +21,7 @@ import { page } from 'vitest/browser';
 import { mountAppShell, type AppStore } from '../../src/app/appShell';
 import type { FolderSource, MarkdownFile } from '../../src/app/folderSource';
 import { mount } from '../../src/render/mount';
-import { wipeAll, __resetConnectionForTest, getSnapshotNoticeDismissed, setSnapshotNoticeDismissed } from '../../src/app/store';
+import { wipeAll, __resetConnectionForTest, hasSnapshotNoticeMark, writeOldSnapshotNoticeMarkForTest } from '../../src/app/store';
 import { resetThemeHostsForTest } from '../../src/theme/themeRegistry';
 import { resetThemeControlsForTest } from '../../src/theme/themeControl';
 import { setThemeSetting } from '../../src/theme/reader';
@@ -29,7 +31,7 @@ import { resetDiffRegistryForTest } from '../../src/render/diffRegistry';
 import { registerDocIdentity, resetDocIdentityForTest } from '../../src/render/docIdentity';
 import { createDiffContext, registerDiffContext } from '../../src/render/diffRegistry';
 import { EDITOR_SAVE_CLASS, EDITOR_STATUS_CLASS, editorSessionFor, teardownEditorShell } from '../../src/render/editorView';
-import { setCaptureFlag, resetCaptureFlagForTest } from '../../src/app/captureFlag';
+import { resetCaptureFlagForTest } from '../../src/app/captureFlag';
 
 const CHROMIUM = !navigator.userAgent.includes('Firefox');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -99,7 +101,6 @@ async function select(container: HTMLElement, name: string): Promise<HTMLElement
 
 const tb = (c: HTMLElement) => c.querySelector<HTMLElement>('.peekover-toolbar')!;
 const watchButton = (c: HTMLElement) => tb(c).querySelector<HTMLButtonElement>('.peekover-watch')!;
-const notice = (c: HTMLElement) => c.querySelector<HTMLElement>('.peekover-app__notices .peekover-toolbar__notice')!;
 const shown = (el: Element | null | undefined): boolean => !!el && el.getClientRects().length > 0;
 
 async function watch(c: HTMLElement): Promise<void> {
@@ -162,7 +163,9 @@ describe('4.5 — no pill in the app page\'s reader, at every render; the file:/
     host = await select(c, 'alpha.md');
     check('a file switch', host);
 
-    tb(c).querySelector<HTMLButtonElement>('.peekover-app__theme-toggle')!.click();
+    // 0.1.2 (D1): the theme is chosen in the Appearance panel.
+    tb(c).querySelector<HTMLButtonElement>('.peekover-appearance__toggle')!.click();
+    tb(c).querySelector<HTMLButtonElement>('.peekover-appearance__themes [data-theme="dark"]')!.click();
     await sleep(100);
     check('a theme change', host);
 
@@ -239,91 +242,53 @@ describe('4.5 — no pill in the app page\'s reader, at every render; the file:/
   });
 });
 
-// ── D-8: the one-time snapshot notice ────────────────────────────────────────────────────────────
+// ── D-8: the one-time snapshot notice — REMOVED at 0.1.2 (D5) ──────────────────────────────────────
+//
+// KEEPS from 4.5: the statement about snapshots is always available in the Stored data panel (Q13), on this device,
+// with the place to turn capture off. RE-SPELLED at 0.1.2: no notice speaks on a watch; the panel says it ONCE (D6,
+// the approved words); the dismissal row an earlier version wrote is deleted on load.
 
-describe('4.5 — the one-time snapshot notice (D-8; G-15)', () => {
-  const CLAUSES = [/on this device only/i, /never uploaded/i, /turn off capture/i, /erase all snapshots/i];
+describe('0.1.2 (D5) — no snapshot notice; the old dismissal mark is deleted; the panel states it once', () => {
+  const NOTE =
+    'Everything here stays on this device. Peekover keeps past versions of documents you watch, so you can compare ' +
+    'them; turn that off below.';
 
-  it('shows on the first watch with capture on, in the notice area, with "Stored data" and "Got it"', async () => {
-    const a = live('alpha.md', DOC('a'));
-    const c = await openShell([a.file]);
-    await select(c, 'alpha.md');
-    await sleep(100); // the dismissal row has loaded
-    expect(shown(notice(c)), 'not before watching').toBe(false);
-    await watch(c);
-    await until(() => shown(notice(c)), 'the notice');
-    expect(notice(c).getAttribute('role')).toBe('status');
-    for (const clause of CLAUSES) expect(notice(c).textContent).toMatch(clause);
-    expect([...notice(c).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Stored data', 'Got it']);
-
-    notice(c).querySelector<HTMLButtonElement>('.peekover-toolbar__notice-link')!.click();
-    await until(() => c.querySelector('.peekover-storage'), 'the Stored data panel');
-  });
-
-  it('"Got it" hides it, and it stays hidden on the next page (a re-mount over the same store)', async () => {
-    const a = live('alpha.md', DOC('a'));
-    let c = await openShell([a.file]);
-    await select(c, 'alpha.md');
-    await watch(c);
-    await until(() => shown(notice(c)), 'the notice');
-    notice(c).querySelector<HTMLButtonElement>('.peekover-toolbar__notice-ok')!.click();
-    expect(shown(notice(c))).toBe(false);
-    for (let i = 0; i < 100 && !(await getSnapshotNoticeDismissed()); i += 1) await sleep(25);
-    expect(await getSnapshotNoticeDismissed(), 'the dismissal row is written').toBe(true);
-
-    // A reload: a new shell over the same IndexedDB.
-    stopWatch();
-    c.remove();
-    resetWatchRegistryForTest();
-    resetWatchControlsForTest();
-    resetDiffRegistryForTest();
-    c = await openShell([a.file]);
-    await select(c, 'alpha.md');
-    await sleep(150);
-    await watch(c);
-    await sleep(150);
-    expect(shown(notice(c)), 'dismissed is remembered').toBe(false);
-  });
-
-  it('"Wipe all data" brings it back (the row is in the settings store the wipe clears — D-12)', async () => {
+  it('watching with capture on: nothing in the notice area speaks of snapshots', async () => {
     const a = live('alpha.md', DOC('a'));
     const c = await openShell([a.file]);
     await select(c, 'alpha.md');
     await watch(c);
-    await until(() => shown(notice(c)), 'the notice');
-    notice(c).querySelector<HTMLButtonElement>('.peekover-toolbar__notice-ok')!.click();
-    await until(() => !shown(notice(c)), 'dismissed');
-
-    c.querySelector<HTMLButtonElement>('.peekover-app__storage-toggle')!.click();
-    const wipe = await until(() => [...c.querySelectorAll<HTMLButtonElement>('.peekover-storage__btn')].find((b) => b.textContent === 'Wipe all data'), 'Wipe all data');
-    wipe.click();
-    (await until(() => [...c.querySelectorAll<HTMLButtonElement>('.peekover-storage__btn')].find((b) => b.textContent === 'Yes, wipe everything'), 'the confirm')).click();
-    await until(() => shown(notice(c)), 'the notice after the wipe');
-    expect(await getSnapshotNoticeDismissed(), 'and the row is gone').toBe(false);
+    await sleep(300);
+    const said = [...c.querySelectorAll<HTMLElement>('.peekover-app__notices *')].filter(shown).map((el) => el.textContent ?? '').join(' ');
+    expect(said).not.toMatch(/snapshot/i);
+    expect(c.querySelector('.peekover-toolbar__notice'), 'no notice element is built').toBeNull();
   });
 
-  it('dismissed or not, the Stored data panel states every clause the notice states (Q13)', async () => {
-    await setSnapshotNoticeDismissed();
+  it('a mark an earlier version left is deleted when the app page opens', async () => {
+    await writeOldSnapshotNoticeMarkForTest();
+    expect(await hasSnapshotNoticeMark(), 'the fixture: an old mark is stored').toBe(true);
+    const a = live('alpha.md', DOC('a'));
+    await openShell([a.file]);
+    for (let i = 0; i < 100 && (await hasSnapshotNoticeMark()); i += 1) await sleep(25);
+    expect(await hasSnapshotNoticeMark(), 'the mark is gone').toBe(false);
+  });
+
+  it('the Stored data panel states it once, in the approved words; its lines do not repeat it', async () => {
     const a = live('alpha.md', DOC('a'));
     const c = await openShell([a.file]);
     await select(c, 'alpha.md');
     await watch(c);
-    await sleep(200);
-    expect(shown(notice(c)), 'the fixture is dismissed').toBe(false);
+    await changeOnDisk(a, DOC('a, changed'));
+    await sleep(1500); // a snapshot is kept, so the panel has a snapshot line
     c.querySelector<HTMLButtonElement>('.peekover-app__storage-toggle')!.click();
     const note = await until(() => c.querySelector<HTMLElement>('.peekover-storage [data-note="contents-never-stored"]'), 'the panel note');
-    for (const clause of CLAUSES) expect(note.textContent, String(clause)).toMatch(clause);
-  });
-
-  it('capture off → no notice', async () => {
-    const a = live('alpha.md', DOC('a'));
-    const c = await openShell([a.file]);
-    await select(c, 'alpha.md');
-    setCaptureFlag(false);
-    await watch(c);
-    await sleep(200);
-    expect(shown(notice(c))).toBe(false);
-  });
+    expect(note.textContent).toBe(NOTE);
+    const panel = c.querySelector<HTMLElement>('.peekover-storage')!;
+    const rest = panel.textContent!.replace(NOTE, '');
+    expect(rest, 'no second "never uploaded"').not.toMatch(/never uploaded/i);
+    expect(rest, 'no "stored preference" ending').not.toMatch(/stored preference/i);
+    expect(rest).toMatch(/Turn off to stop keeping new snapshots\./);
+  }, 20_000);
 });
 
 // ── Rulings A and D: the notice area, in the page flow, never over text ──────────────────────────
@@ -353,13 +318,15 @@ describe('4.5 — the load bar joins the notice area (ruling D); nothing in it s
     expect(host.shadowRoot!.querySelector('.peekover-remote-load')).not.toBeNull();
   });
 
-  it.each([1440, 1280, 1080, 414])('at %i px the notice, the watch note and the load bar sit in the page flow — below the header, above the reader, over no text', async (width) => {
+  // RE-SPELLED at 0.1.2 (D5): the snapshot notice is gone; what the notice area shows on a watched page with a
+  // remote image is the load bar. KEEPS: whatever it shows sits in the page flow, over no text.
+  it.each([1440, 1280, 1080, 414])('at %i px the watch note and the load bar sit in the page flow — below the header, above the reader, over no text', async (width) => {
     await page.viewport(width, 900);
     const pic = live('pictures.md', REMOTE);
     const c = await openShell([pic.file]);
     const host = await select(c, 'pictures.md');
     await watch(c);
-    await until(() => shown(notice(c)), 'the notice');
+    await until(() => c.querySelector('.peekover-app__notices .peekover-remote-load'), 'the load bar');
     await document.fonts.ready;
     const header = c.querySelector<HTMLElement>('.peekover-app__header')!.getBoundingClientRect();
     const reader = c.querySelector<HTMLElement>('.peekover-app__reader')!.getBoundingClientRect();
@@ -374,7 +341,7 @@ describe('4.5 — the load bar joins the notice area (ruling D); nothing in it s
     }
     expect(lines.length, 'text to test against').toBeGreaterThan(0);
     const chrome = [...c.querySelectorAll<HTMLElement>('.peekover-app__notices > *, .peekover-app__notices .peekover-remote-load')].filter(shown);
-    expect(chrome.length, 'the notice and the load bar are shown').toBeGreaterThanOrEqual(2);
+    expect(chrome.length, 'the load bar is shown').toBeGreaterThanOrEqual(1);
     const problems: string[] = [];
     for (const el of chrome) {
       const r = el.getBoundingClientRect();

@@ -618,6 +618,11 @@ retired.*
   nothing public needs a note: README, SECURITY.md, THREAT-MODEL.md and the site say each release file carries an
   attestation, which stays true. When re-tagging: 5.0 again on the new commit, then 5.1 on it; the AMO 0.1.2 note
   below names `peekover-0.1.2-*` files from the new release only. The CHANGELOG heading is back to "Unreleased".
+- **0.1.2 UI text (design D1–D7 approved 2026-12-08; `specs/0.1.2-ui-text/mini.md`) — what it adds to the release:**
+  PRIVACY.md changed (one mark, not two; the panel lists everything), so with the 0.1.2 submission paste the updated
+  PRIVACY.md into AMO's Privacy policy field (7.2), and the site's privacy page carries the same change at 8.6. The
+  AMO 0.1.2 version notes and the reviewer notes' "What changed" need the UI lines once the CHANGELOG line is approved.
+  The store screenshots (8.5), already postponed until after 0.1.2, are retaken on the new toolbar.
 
 - **0.1.2 to AMO (7.2 for a new version) · texts approved by the human 2026-11-18; the reviewer notes' "What changed" and "Validator warnings" paragraphs amended 2026-12-08 for the DOMPurify 3.5.1 update and approved by the human the same day, and the CHANGELOG Security line added to the version notes (human, 2026-12-08); not yet submitted:** upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1; re-run 2026-12-08 on the package rebuilt with DOMPurify 3.5.1: the same 0 / 0 / 17, at the same files and lines, only the chunks' hashed names differ). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
   - **Version notes (public):**

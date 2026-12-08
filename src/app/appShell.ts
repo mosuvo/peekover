@@ -101,10 +101,10 @@ import {
 } from './recentsView';
 import { registerThemeHost } from '../theme/themeRegistry';
 import { applyColorScheme, setThemeSetting } from '../theme/reader';
-import { buildThemeControl } from '../theme/themeControl';
-import { buildCodeThemeControl } from '../theme/codeThemeControl';
+import { appearanceCss, buildAppearanceControl } from './appearanceControl';
+import { iconLabel } from './icons';
 import { registerUiFonts } from '../theme/uiFonts';
-import { createToolbar, toolbarCss, FILES_OVERLAY_MAX, TOOLBAR_CLASS } from './toolbar';
+import { createToolbar, toolbarCss, COMPACT_MAX, FILES_OVERLAY_MAX, TOOLBAR_CLASS } from './toolbar';
 import { createStatusLine, statusLineCss } from './statusLine';
 import { directPort } from '../settings/settingsPort';
 import {
@@ -117,8 +117,7 @@ import { getSettings as defaultGetSettings, putSettings as defaultPutSettings } 
 import {
   getCaptureEnabled as defaultGetCaptureEnabled,
   setCaptureEnabled as defaultSetCaptureEnabled,
-  getSnapshotNoticeDismissed as defaultGetSnapshotNoticeDismissed,
-  setSnapshotNoticeDismissed as defaultSetSnapshotNoticeDismissed,
+  clearSnapshotNoticeMark as defaultClearSnapshotNoticeMark,
   getSidebarHidden as defaultGetSidebarHidden,
   setSidebarHidden as defaultSetSidebarHidden,
 } from './store';
@@ -367,9 +366,9 @@ export interface AppStore {
    *  the shell keeps the default (on) and the toggle is a best-effort no-op on persistence. */
   getCaptureEnabled?(): Promise<boolean>;
   setCaptureEnabled?(enabled: boolean): Promise<void>;
-  /** 013 task 4.5 (D-8): the one-time snapshot notice's dismissal — its own settings-store row. */
-  getSnapshotNoticeDismissed?(): Promise<boolean>;
-  setSnapshotNoticeDismissed?(): Promise<void>;
+  /** 0.1.2 (D5): delete the dismissal mark of the removed one-time snapshot notice, if an earlier version left
+   *  one (store.ts, "the old snapshot notice's dismissal mark"). Optional: absent → nothing to clean. */
+  clearSnapshotNoticeMark?(): Promise<void>;
   /** 0.1.2 B4: the file sidebar's folded state — its own settings-store row, written only on a press. Optional like
    *  the others: absent → the sidebar starts shown and a press is not remembered. */
   getSidebarHidden?(): Promise<boolean>;
@@ -473,6 +472,10 @@ export const APP_BASE_TOKENS = /* css */ `--r:10px; --shadow:0 10px 30px rgba(22
  * `__code-theme-control` wrapper's own shape) and `__export-slot` is positioned against THAT
  * wrapper (`right:0`, not a header-relative constant) — genuinely anchored at its own trigger,
  * which also makes it independent of whatever else joins the header's right-hand group later.
+ * 0.1.2: the wrapper is `inline-flex`, as the Appearance wrapper is. As a block holding an icon button it
+ * drew a line box a quarter pixel taller than the button once the page's font settled, and the header
+ * grew under the reader after mount (storagePanelOverlay's rects, Chromium). Its items align to the top, so the
+ * closed slot is not stretched to the button's height and keeps a zero footprint (exportPanel row 5).
  *
  * ≤ 863 px, THE HEADER PANELS (013 task 4.1 — a regression the full suite found in that task). With
  * the toolbar in the header, the narrow header wrapped and a trigger could land anywhere along it: at
@@ -485,6 +488,10 @@ export const APP_BASE_TOKENS = /* css */ `--r:10px; --shadow:0 10px 30px rgba(22
  * neither rule. The one narrow rule left is the toolbar's own: its Compare picker drops from the
  * toolbar (`position:static` on its wrapper, toolbar.ts). Pinned by tests/browser/toolbar.browser.test.ts
  * ("the header panels stay inside the window").
+ * 0.1.2 (D2): with "⋯" gone the icons stay in row 1 at ≤ 863 px, the Export button some 40 px from the right
+ * edge, so its 380 px panel, right-aligned to it, would open past the window's left edge at 414 px. At that width
+ * the Export and Appearance wrappers give up `position:relative` and both panels drop from the header, at its
+ * right padding, as the Stored data panel always has.
  *
  * ≤ 1189 px, THE FILES OVERLAY (013 task 4.8, D-10; gate-1 Q12; the approved 3.1 mock). While a
  * document is open the folder pane leaves the row and sits over the reader's left edge, closed until
@@ -568,25 +575,11 @@ ${statusLineCss(SHELL_CLASS)}
 @media (prefers-reduced-motion:reduce){
   .${SHELL_CLASS} *,.${SHELL_CLASS} *::before,.${SHELL_CLASS} *::after{animation:none!important; transition:none!important}
 }
-/* Theme control (task 5.2) — the same element the reader chrome uses. Since 013 task 4.4 it sits in
-   the toolbar's right-hand group (which carries the margin-left:auto) and the toolbar sheet gives the
-   four app controls the mock's button chrome; these rules are the base it overrides. */
-.${SHELL_CLASS}__theme-toggle{
-  font:inherit; font-size:.8rem; color:var(--ink); background:var(--paper);
-  border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; cursor:pointer;
+${appearanceCss()}
+@media (max-width:${COMPACT_MAX}px){
+  .${SHELL_CLASS} .${SHELL_CLASS}__export-control,.${SHELL_CLASS} .peekover-appearance{position:static}
+  .${SHELL_CLASS} .${SHELL_CLASS}__export-slot:not(:empty),.${SHELL_CLASS} .peekover-appearance__panel{right:.625rem}
 }
-.${SHELL_CLASS}__theme-toggle:hover{background:var(--accent-soft)}
-/* Code-theme control (task 5.2) — the trigger pill matches __theme-toggle's chrome exactly, so
-   the two read as one control group; the popover mirrors __storage-slot's "drop from the header"
-   positioning, anchored to ITS OWN wrapper (position:relative on .peekover-code-theme-control)
-   rather than the header, since it must not shift if other header controls are added later. */
-.${SHELL_CLASS}__code-theme-control{position:relative}
-.peekover-code-theme-toggle{
-  font:inherit; font-size:.8rem; color:var(--ink); background:var(--paper);
-  border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; cursor:pointer;
-}
-.peekover-code-theme-toggle:hover{background:var(--accent-soft)}
-.peekover-code-theme-toggle[aria-expanded="true"]{background:var(--accent-soft)}
 .peekover-code-theme-picker{
   position:absolute; top:100%; left:0; z-index:5; margin-top:.3rem;
   width:max-content; max-width:min(280px,calc(100vw - 2rem));
@@ -605,12 +598,6 @@ ${statusLineCss(SHELL_CLASS)}
 }
 .peekover-code-theme-picker__item:hover{background:var(--accent-soft)}
 .peekover-code-theme-picker__item[aria-selected="true"]{background:var(--accent-soft); font-weight:600}
-.${SHELL_CLASS}__storage-toggle{
-  font:inherit; font-size:.8rem; color:var(--ink); background:var(--paper);
-  border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; cursor:pointer;
-}
-.${SHELL_CLASS}__storage-toggle:hover{background:var(--accent-soft)}
-.${SHELL_CLASS}__storage-toggle[aria-expanded="true"]{background:var(--accent-soft)}
 /* "Stored data" panel: overlay dropped from the header, not a band in flow — see doc comment. */
 .${SHELL_CLASS}__storage-slot:empty{display:none}
 .${SHELL_CLASS}__storage-slot:not(:empty){
@@ -621,14 +608,7 @@ ${statusLineCss(SHELL_CLASS)}
   border-radius:14px; box-shadow:var(--shadow);
 }
 /* "Export" toggle + panel (task 3.2) — anchoring rationale is in the doc comment above APP_CSS. */
-.${SHELL_CLASS}__export-toggle{
-  font:inherit; font-size:.8rem; color:var(--ink); background:var(--paper);
-  border:1px solid var(--line); border-radius:999px; padding:.25rem .7rem; cursor:pointer;
-}
-.${SHELL_CLASS}__export-toggle:hover{background:var(--accent-soft)}
-.${SHELL_CLASS}__export-toggle[aria-expanded="true"]{background:var(--accent-soft)}
-.${SHELL_CLASS}__export-toggle:disabled{opacity:.6; cursor:default}
-.${SHELL_CLASS}__export-control{position:relative}
+.${SHELL_CLASS}__export-control{position:relative; display:inline-flex; align-items:flex-start}
 .${SHELL_CLASS}__export-slot:not(:empty){
   position:absolute; top:100%; right:0; z-index:5;
   width:min(420px,calc(100vw - 2rem));
@@ -807,8 +787,7 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     putSettings: defaultPutSettings,
     getCaptureEnabled: defaultGetCaptureEnabled,
     setCaptureEnabled: defaultSetCaptureEnabled,
-    getSnapshotNoticeDismissed: defaultGetSnapshotNoticeDismissed,
-    setSnapshotNoticeDismissed: defaultSetSnapshotNoticeDismissed,
+    clearSnapshotNoticeMark: defaultClearSnapshotNoticeMark,
     getSidebarHidden: defaultGetSidebarHidden,
     setSidebarHidden: defaultSetSidebarHidden,
   };
@@ -841,25 +820,14 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   const storageToggle = doc.createElement('button');
   storageToggle.type = 'button';
   storageToggle.className = `${SHELL_CLASS}__storage-toggle`;
-  storageToggle.textContent = 'Stored data';
+  iconLabel(storageToggle, 'storage', 'Stored data', 'peekover-toolbar__icon'); // 0.1.2 D2: an icon, its name kept
   storageToggle.setAttribute('aria-expanded', 'false');
   storageToggle.addEventListener('click', () => void toggleStorage());
 
-  // The theme control (task 5.2) — the SAME builder the reader chrome uses, so the two surfaces
-  // cannot drift in behaviour, labelling or a11y; only the positioning differs, and that is pure
-  // CSS (readerCss.ts styles it fixed inside the shadow root, APP_CSS below styles it as a header
-  // pill). It carries an extra shell class for that styling. Clicking it calls the same
-  // `setThemeSetting` broadcast as everything else, so the shell root and the contained reader
-  // pane re-theme together — no half-themed screen.
-  const themeControl = buildThemeControl();
-  themeControl.classList.add(`${SHELL_CLASS}__theme-toggle`);
-
-  // The code-theme control (task 5.2, D-9) — app-page only, no shadow-root counterpart (§3.8:
-  // code highlighting never reaches the content script, so neither does this). Mounted beside
-  // `themeControl`, never sharing its registry or broadcast — see `codeThemeControl.ts`'s own
-  // header for why the two stay independent.
-  const codeThemeControl = buildCodeThemeControl();
-  codeThemeControl.classList.add(`${SHELL_CLASS}__code-theme-control`);
+  // 0.1.2 (D1): one Appearance control — the theme (Auto · Light · Dark, the same `chooseThemeSetting` step as the
+  // tab reader's pill, so shell and reader re-theme together) and the code-theme list (task 5.2's control, inline),
+  // in one panel behind one icon. It replaced the Theme and Code theme pills (`appearanceControl.ts`).
+  const appearance = buildAppearanceControl(doc);
 
   // The storage panel's slot — an overlay that DROPS FROM the header, anchored under the
   // toggle that opens it. It lives INSIDE the header (not as a shell child beside it) purely
@@ -881,7 +849,7 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   const exportToggle = doc.createElement('button');
   exportToggle.type = 'button';
   exportToggle.className = `${SHELL_CLASS}__export-toggle`;
-  exportToggle.textContent = 'Export';
+  iconLabel(exportToggle, 'export', 'Export', 'peekover-toolbar__icon'); // 0.1.2 D2
   exportToggle.setAttribute('aria-expanded', 'false');
   exportToggle.disabled = true; // no document open yet
   exportToggle.addEventListener('click', () => toggleExport());
@@ -889,11 +857,9 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   exportPanel.className = `${SHELL_CLASS}__export-slot`;
   exportControl.append(exportToggle, exportPanel);
 
-  // 013 task 4.4 (D-5): the four app controls join the toolbar's right-hand group, in the mock's
-  // order. Each panel stays where it was (the Stored data slot in the header, the others inside their
-  // wrappers), so it opens exactly as before; at ≤ 863 px the triggers are behind "⋯".
-  toolbar.addAppControl(themeControl, themeControl);
-  toolbar.addAppControl(codeThemeControl, codeThemeControl.querySelector<HTMLButtonElement>('.peekover-code-theme-toggle')!);
+  // 013 task 4.4 (D-5): the app controls join the toolbar's right-hand group. Each panel stays where it was (the
+  // Stored data slot in the header, the others inside their wrappers). 0.1.2: three icons, then the guide's.
+  toolbar.addAppControl(appearance.element, appearance.toggle);
   toolbar.addAppControl(storageToggle, storageToggle);
   toolbar.addAppControl(exportControl, exportToggle);
   header.append(toolbar.element, storagePanel);
@@ -1242,8 +1208,6 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   // never blanks the page (AGENTS.md #5).
 
   let storageOpen = false;
-  // The one-time snapshot notice's dismissal (D-8): dismissed until its row has loaded (see below).
-  let snapshotNoticeDismissed = true;
 
   /** The designed empty summary, used when no `describeStored` reader is injected (a minimal
    *  fake store) or a read fails — matches store.describeStored()'s own "Nothing stored" line. */
@@ -1329,7 +1293,6 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
       onToggleCapture: (enabled) => {
         setCaptureFlag(enabled);
         void tryStore(() => store.setCaptureEnabled?.(enabled) ?? Promise.resolve());
-        toolbar.refreshNotices(); // the snapshot notice speaks only while capture is on (D-8)
       },
       onWipe: () => void wipeAllData(),
       onEraseSnapshots: () => void eraseSnapshotsData(),
@@ -1350,10 +1313,6 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
   /** Erase everything, then refresh the hub AND the open panel so the cleared state shows. */
   async function wipeAllData(): Promise<void> {
     await tryStore(() => store.wipeAll?.() ?? Promise.resolve());
-    // The wipe cleared the notice's dismissal row with the rest of the settings store: the one-time
-    // snapshot notice speaks again, as it would to a new user (D-8; D-12).
-    snapshotNoticeDismissed = false;
-    toolbar.refreshNotices();
     // The wipe cleared the sidebar row too: back to shown (0.1.2 B4).
     keepReadingPlace(() => sidebarToggle.set(false));
     await refreshPersisted(); // the reopen hub empties
@@ -1626,7 +1585,7 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     } else {
       exportView = null; // task 9.1 — a promise settling after close is a graceful no-op
       exportPanel.replaceChildren();
-      toolbar.focusTrigger(exportToggle); // its button, or "⋯" when the button is behind it (4.4)
+      toolbar.focusTrigger(exportToggle);
     }
   }
 
@@ -2406,30 +2365,9 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     publishSettings(resolved);
   });
 
-  // 013 task 4.5 (D-8): the one-time snapshot notice. Its dismissal is the `notices` settings-store
-  // row (G-15) — loaded here, written by "Got it", cleared by "Wipe all data". Until it loads the
-  // notice treats itself as dismissed, so a returning user never sees it flash.
-  toolbar.configureSnapshotNotice({
-    dismissed: () => snapshotNoticeDismissed,
-    dismiss: () => {
-      snapshotNoticeDismissed = true;
-      void tryStore(() => store.setSnapshotNoticeDismissed?.() ?? Promise.resolve());
-    },
-    captureOn: () => getCaptureFlag(),
-    openStoredData: () => {
-      if (!storageOpen) void toggleStorage();
-    },
-  });
-  void Promise.resolve(store.getSnapshotNoticeDismissed?.()).then(
-    (dismissed) => {
-      snapshotNoticeDismissed = dismissed ?? false;
-      toolbar.refreshNotices();
-    },
-    () => {
-      snapshotNoticeDismissed = false;
-      toolbar.refreshNotices();
-    },
-  );
+  // 0.1.2 (D5): the one-time snapshot notice is gone; delete the dismissal mark an earlier version may have left, so
+  // the Stored data panel lists everything Peekover holds. Best-effort, once per page.
+  void tryStore(() => store.clearSnapshotNoticeMark?.() ?? Promise.resolve());
 
   // D-12 (task 1.5): load the persisted snapshot-capture flag into the live cache the watch
   // controller reads at render time. Best-effort — an absent reader or a failed read leaves the
@@ -2440,8 +2378,7 @@ export function mountAppShell(container: HTMLElement, deps: AppDeps = {}): AppCo
     .then(
       (enabled) => setCaptureFlag(enabled ?? true),
       () => setCaptureFlag(true),
-    )
-    .then(() => toolbar.refreshNotices());
+    );
 
   // 0.1.2 B4: apply the stored sidebar state. Best-effort: an absent reader or a failed read leaves it shown.
   void Promise.resolve(store.getSidebarHidden?.()).then(

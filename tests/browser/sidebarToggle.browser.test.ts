@@ -323,10 +323,11 @@ describe('the stored row (real IndexedDB)', () => {
     await setSidebarHidden(true);
     const hidden = await describeStored();
     expect(hidden.sidebarHidden).toBe(true);
-    expect(hidden.lines).toContain('The file sidebar is hidden — a stored preference on this device.');
+    // 0.1.2 (D6): the panel's note states "stays on this device" once; the line drops its own ending.
+    expect(hidden.lines).toContain('The file sidebar is hidden.');
     await setSidebarHidden(false);
     const shownRow = await describeStored();
-    expect(shownRow.lines).toContain('The file sidebar is shown — a stored preference on this device.');
+    expect(shownRow.lines).toContain('The file sidebar is shown.');
     expect(shownRow.total).toBe(1);
     await wipeAll();
     expect((await describeStored()).sidebarHidden).toBeNull();

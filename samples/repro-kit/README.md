@@ -14,7 +14,7 @@ The files are short sample text, so you can attach them to a report or paste the
 
 On Peekover's GitHub page, choose Code → Download ZIP and unzip it. The kit is in samples/repro-kit.
 Peekover's app page opens from its toolbar button.
-The setup guide opens from "Setup guide" in the app page's toolbar; in a narrow window, it is in the toolbar's ⋯ menu.
+The setup guide opens from the question-mark button in the app page's toolbar, named "Setup guide".
 
 ## Step 1: read a file from your computer
 
@@ -48,7 +48,7 @@ First go to the kit folder: on macOS and Linux in Terminal, on Windows in PowerS
 cd path/to/repro-kit
 ```
 
-5. Click `2-watch.md`, then "Watch this file".
+5. Click `2-watch.md`, then "Watch".
 
 You should see: the control says "Watching".
 

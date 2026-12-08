@@ -46,6 +46,10 @@ import { isDiffContextRegistered } from '../render/diffRegistry';
 /** CSS class the reader stylesheet styles (`readerCss.ts`). */
 export const WATCH_CONTROL_CLASS = 'peekover-watch';
 
+/** The control's visible text while not watching (0.1.2 D3: "Watch this file" before; the accessible name still
+ *  says "this file"). */
+export const WATCH_LABEL = 'Watch';
+
 /** The pulsing status dot — a child span so the pill's state reads visually AND textually. */
 export const WATCH_DOT_CLASS = 'peekover-watch__dot';
 
@@ -78,7 +82,7 @@ function pruneControls(): void {
  *
  * A11Y — THE STATE IS NEVER COLOUR-ONLY, asserted in the browser suite. Three independent
  * carriers, so no user depends on distinguishing green from grey:
- *   1. the VISIBLE TEXT changes ("Watching" / "Watch this file");
+ *   1. the VISIBLE TEXT changes ("Watching" / "Watch"; "Watch this file" before 0.1.2, D3);
  *   2. `aria-pressed` carries the on/off state natively — this genuinely IS a toggle button
  *      (unlike the theme control's three-value cycle, which correctly avoids aria-pressed);
  *   3. `aria-label` names the state AND what activating it will do, the same contract the theme
@@ -92,7 +96,7 @@ function labelControl(control: HTMLButtonElement, watching: boolean): void {
     else host.removeAttribute(WATCH_HOST_ATTR);
   }
   const text = control.querySelector('.peekover-watch__text');
-  if (text) text.textContent = watching ? 'Watching' : 'Watch this file';
+  if (text) text.textContent = watching ? 'Watching' : WATCH_LABEL;
   control.setAttribute('aria-pressed', String(watching));
   control.setAttribute(
     'aria-label',

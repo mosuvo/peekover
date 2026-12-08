@@ -761,8 +761,10 @@ describe('appShell (task 6.0 what’s-stored + wipe controls)', () => {
     // on-device snapshots that are never uploaded. The DOM hook stays `contents-never-stored`, a
     // stable selector, not a claim; only the text-match updates.)
     expect(panel!.textContent).toContain('names only');
-    expect(panel!.querySelector('[data-note="contents-never-stored"]')?.textContent).toMatch(
-      /never uploaded/i,
+    // 0.1.2 (D6): the note is the panel's one "stays on this device" statement, in the approved words.
+    expect(panel!.querySelector('[data-note="contents-never-stored"]')?.textContent).toBe(
+      'Everything here stays on this device. Peekover keeps past versions of documents you watch, so you can ' +
+        'compare them; turn that off below.',
     );
     expect(panel!.getAttribute('data-state')).toBe('has-data');
   });

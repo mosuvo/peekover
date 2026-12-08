@@ -145,22 +145,27 @@ describe('under the REAL appShell stylesheet (the [hidden] cascade defect class)
   // visually `flex` is exactly what made an UNRELATED table's sort buttons unclickable this
   // session (`tableNetwork.browser.test.ts`, `<button data-theme-id="dark-plus">…</button> …
   // subtree intercepts pointer events`) — this suite pins that class of defect directly.
+  // 0.1.2 (D1, approved 2026-12-08): on the app page the list sits inline in the Appearance panel, so the popover
+  // that can stay painted while "hidden" is that panel. KEEPS: a closed popover is display:none under the REAL
+  // cascade and takes no click meant for the toolbar; opening it paints it. RE-SPELLED: the panel and its toggle
+  // stand where the list and its trigger stood; the neighbour that must still take its click is the Stored data icon.
   it('the closed popover is display:none under the cascade, and does not intercept clicks elsewhere on the page', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     mountAppShell(container, { store: fakeStore() }); // no controller needed, just the header chrome
     try {
-      const picker = container.querySelector<HTMLElement>(`.${CODE_THEME_PICKER_CLASS}`);
-      const themeToggle = container.querySelector<HTMLButtonElement>('.peekover-theme-toggle');
-      if (!picker || !themeToggle) throw new Error('expected the header controls');
+      const panel = container.querySelector<HTMLElement>('.peekover-appearance__panel');
+      const storage = container.querySelector<HTMLButtonElement>('.peekover-app__storage-toggle');
+      if (!panel || !storage || !panel.querySelector(`.${CODE_THEME_PICKER_CLASS}`)) throw new Error('expected the header controls');
 
-      expect(picker.hidden).toBe(true);
-      expect(getComputedStyle(picker).display).toBe('none'); // the cascade, not just the property
+      expect(panel.hidden).toBe(true);
+      expect(getComputedStyle(panel).display).toBe('none'); // the cascade, not just the property
+      expect(container.querySelector(`.${CODE_THEME_CONTROL_CLASS}`), 'the inline list has no trigger of its own').toBeNull();
 
-      // The defect class this pins: a `display:flex` popover sitting over the header would
-      // intercept this click before it ever reached the button underneath it.
-      themeToggle.click();
-      expect(themeToggle.getAttribute('aria-label')).toContain('Activate for');
+      // The defect class this pins: a painted popover over the header would take this press first.
+      const r = storage.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      expect(hit && storage.contains(hit), 'the Stored data icon takes its own press').toBe(true);
     } finally {
       container.remove();
     }
@@ -171,11 +176,13 @@ describe('under the REAL appShell stylesheet (the [hidden] cascade defect class)
     document.body.appendChild(container);
     mountAppShell(container, { store: fakeStore() }); // no controller needed, just the header chrome
     try {
-      const trigger = container.querySelector<HTMLButtonElement>(`.${CODE_THEME_CONTROL_CLASS}`);
-      const picker = container.querySelector<HTMLElement>(`.${CODE_THEME_PICKER_CLASS}`);
-      if (!trigger || !picker) throw new Error('expected the header controls');
+      const trigger = container.querySelector<HTMLButtonElement>('.peekover-appearance__toggle');
+      const panel = container.querySelector<HTMLElement>('.peekover-appearance__panel');
+      const picker = panel?.querySelector<HTMLElement>(`.${CODE_THEME_PICKER_CLASS}`);
+      if (!trigger || !panel || !picker) throw new Error('expected the header controls');
 
       trigger.click();
+      expect(getComputedStyle(panel).display).not.toBe('none');
       expect(getComputedStyle(picker).display).not.toBe('none');
     } finally {
       container.remove();
@@ -386,9 +393,7 @@ describe('the default and a saved choice on the app page — the real IndexedDB 
       const keyword = pre.querySelector<HTMLElement>('span[style*="--accent"]')!;
       expect(keyword.textContent).toBe('const');
       expect(getComputedStyle(keyword).color).toBe(theme === 'light' ? RGB.lightAccent : RGB.darkAccent);
-      // The picker names what is drawn.
-      const control = document.querySelector<HTMLElement>(`.${CODE_THEME_CONTROL_CLASS}`)!;
-      expect(control.textContent).toBe('Code theme: Peekover');
+      // The picker names what is drawn: the selected entry (0.1.2 D1 — the inline list has no trigger label).
       const selected = [...document.querySelectorAll<HTMLElement>(`.${CODE_THEME_ITEM_CLASS}[aria-selected="true"]`)];
       expect(selected.map((el) => el.dataset.themeId)).toEqual(['peekover']);
       // No silent rewrite.

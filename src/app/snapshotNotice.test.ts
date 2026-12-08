@@ -215,7 +215,7 @@ describe('the app shell shows the redesign', () => {
     expect(watch.getAttribute('aria-disabled')).toBe('true');
     expect(watch.disabled, 'aria-disabled, not disabled: it stays in the tab order').toBe(false);
     expect(watch.hasAttribute('aria-pressed')).toBe(false);
-    expect(watch.textContent).toBe('Watch this file');
+    expect(watch.textContent).toBe('Watch'); // 0.1.2 D3 ("Watch this file" before)
     const reasonId = watch.getAttribute('aria-describedby')!;
     const reason = container.querySelector(`[id="${reasonId}"]`);
     expect(reason?.textContent).toBe('To watch, drag the folder in.');

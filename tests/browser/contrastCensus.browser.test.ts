@@ -50,6 +50,7 @@ import { mountOnboarding, type OnboardingDeps } from '../../src/app/onboarding';
 import {
   TEXT_BAR,
   LARGE_TEXT_BAR,
+  NON_TEXT_BAR,
   backdropOf,
   hex,
   inkOf,
@@ -500,7 +501,8 @@ describe('the contrast census (013 task 2.2, D-16)', () => {
       for (const [name, toggle, panel] of [
         ['Stored data panel', '.peekover-app__storage-toggle', '.peekover-storage'],
         ['Export panel', '.peekover-app__export-toggle', '.peekover-export'],
-        ['code-theme picker', '.peekover-code-theme-toggle', '.peekover-code-theme-picker:not([hidden])'],
+        // RE-SPELLED at 0.1.2 (D1): the code-theme list lives in the Appearance panel, with the Theme choice.
+        ['Appearance panel', '.peekover-appearance__toggle', '.peekover-appearance__panel:not([hidden])'],
       ] as const) {
         container.querySelector<HTMLButtonElement>(toggle)!.click();
         const el = await waitFor(() => container.querySelector<HTMLElement>(panel), name);
@@ -508,6 +510,31 @@ describe('the contrast census (013 task 2.2, D-16)', () => {
         container.querySelector<HTMLButtonElement>(toggle)!.click();
         await sleep(30);
       }
+    });
+
+    // 0.1.2 (D2, D4): the drawn icons are graphics, not text — WCAG 1.4.11's 3:1 against what is behind them, the
+    // icon drawn in its control's `color` (`currentColor`). Every app-control icon, and the footer's network icon in
+    // both of its states (the Load click lights it). Disabled controls are exempt (1.4.11), so Export is measured
+    // with a document open.
+    it(`the drawn icons — ${theme}: 3:1 against their backdrop (1.4.11)`, async () => {
+      setThemeSetting(theme);
+      const { container, host } = await appPage(theme);
+      await themed(host, theme);
+      const low: string[] = [];
+      const measured: string[] = [];
+      const check = (svg: SVGElement, name: string): void => {
+        const { ratio } = ratioOver(inkOf(svg.parentElement!), backdropOf(svg.parentElement!));
+        measured.push(name);
+        if (ratio < NON_TEXT_BAR) low.push(`${name}: ${ratio.toFixed(2)}:1`);
+      };
+      const controls = await waitFor(() => {
+        const list = [...container.querySelectorAll<HTMLElement>('.peekover-toolbar__app [data-toolbar-control]')];
+        return list.length === 4 && list.every((b) => !(b as HTMLButtonElement).disabled) ? list : null;
+      }, 'the four app controls, enabled');
+      for (const b of controls) check(b.querySelector('svg')!, b.textContent ?? '');
+      check(container.querySelector<SVGElement>('.peekover-status__net svg')!, 'no network calls');
+      expect(measured, 'every icon measured').toEqual(['Appearance', 'Stored data', 'Export', 'Setup guide', 'no network calls']);
+      expect(low, `${theme}: icons under 3:1`).toEqual([]);
     });
 
     it(`the editor and the unsaved-changes dialog — ${theme}`, async () => {

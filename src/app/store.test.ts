@@ -139,7 +139,8 @@ describe('buildStoredLines — settings line (task 1.3)', () => {
     const out = lines({ settings: { ...DEFAULT_SETTINGS, theme: 'dark' } });
     const text = out.join(' ');
     expect(text).toMatch(SETTINGS_LINE);
-    expect(text).toMatch(ON_DEVICE); // still discloses the on-device home (006 task 1.4 re-scope)
+    // 0.1.2 (D6): no "stored on-device" ending — the panel's note says it once for every line.
+    expect(text).not.toMatch(ON_DEVICE);
     // A stored settings row is a real record, so it is NOT "nothing stored".
     expect(text).not.toMatch(NOTHING);
   });
@@ -180,7 +181,8 @@ describe('buildStoredLines — snapshot line (task 1.4)', () => {
     expect(out).toMatch(/3 snapshots/);
     expect(out).toMatch(/2 watched documents/);
     expect(out).toMatch(/2\.0 KB/); // humanBytes(2048)
-    expect(out).toMatch(/on this device only, never uploaded/i);
+    // 0.1.2 (D6): the line no longer repeats "on this device only, never uploaded" — the panel's note says it once.
+    expect(out).toMatch(/of document text\.$/);
     // With snapshots stored, it is NOT "nothing stored".
     expect(out).not.toMatch(NOTHING);
   });
@@ -337,8 +339,9 @@ describe('buildStoredLines — the setup guide mark (013 task 6.2a)', () => {
 // it with its value. Wording approved by the human (D5, 2026-11-16).
 describe('buildStoredLines — the file sidebar (0.1.2 B4)', () => {
   it('states the stored value, in the approved words', () => {
-    expect(lines({ sidebarHidden: true })).toEqual(['The file sidebar is hidden — a stored preference on this device.']);
-    expect(lines({ sidebarHidden: false })).toEqual(['The file sidebar is shown — a stored preference on this device.']);
+    // 0.1.2 (D6, approved 2026-12-08): the ending "— a stored preference on this device" dropped.
+    expect(lines({ sidebarHidden: true })).toEqual(['The file sidebar is hidden.']);
+    expect(lines({ sidebarHidden: false })).toEqual(['The file sidebar is shown.']);
   });
 
   it('says nothing of the sidebar when no row is stored (never toggled, or wiped)', () => {
@@ -351,7 +354,7 @@ describe('buildStoredLines — the file sidebar (0.1.2 B4)', () => {
     const out = lines({ guideShown: true, sidebarHidden: true });
     expect(out).toEqual([
       'The setup guide was shown — remembered so it opens only once.',
-      'The file sidebar is hidden — a stored preference on this device.',
+      'The file sidebar is hidden.',
     ]);
   });
 });

@@ -334,7 +334,8 @@ describe('watch control — accessibility', () => {
 
     // OFF: three independent carriers, none of them a hue.
     expect(control.getAttribute('aria-pressed')).toBe('false');
-    expect(control.textContent).toContain('Watch this file');
+    expect(control.textContent).toContain('Watch'); // 0.1.2 D3: "Watch" ("Watch this file" before)
+    expect(control.textContent).not.toContain('Watching');
     expect(control.getAttribute('aria-label')).toBe(
       'Not watching this file. Activate to watch it for changes.',
     );

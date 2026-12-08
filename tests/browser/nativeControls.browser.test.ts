@@ -14,7 +14,7 @@
 // SURFACES (the contrast census's, plus the two pane states): the content-script reader (a file:// fixture —
 // watching, the agent badge, a blocked image — and a raw-host fixture), the app page with no folder, the app page
 // with a document open (toolbar, folder pane with pins and recents, reader pane with code, math, a table and a
-// task list), the Files overlay at 414 px, the three panels (Stored data, Export, the code-theme picker), the
+// task list), the Files overlay at 414 px, the three panels (Stored data, Export, the Appearance panel), the
 // editor, the unsaved-changes dialog, and (013 task 5.4) the Compare picker open with a seeded snapshot and the
 // diagram lightbox open on a rendered diagram. The INVENTORY names every surface × theme it expects (SURFACES).
 //
@@ -181,7 +181,7 @@ const SURFACES = [
   'files overlay',
   'Stored data panel',
   'Export panel',
-  'code-theme picker',
+  'Appearance panel',
   'editor',
   'unsaved-changes dialog',
   'Compare picker',
@@ -352,7 +352,8 @@ describe('the native-control sweep (013 task 5.1)', () => {
         // Swept from the slot each panel scrolls in (the panel's own parent).
         ['Stored data panel', '.peekover-app__storage-toggle', '.peekover-app__storage-slot:not(:empty)'],
         ['Export panel', '.peekover-app__export-toggle', '.peekover-app__export-slot:not(:empty)'],
-        ['code-theme picker', '.peekover-code-theme-toggle', '.peekover-code-theme-picker:not([hidden])'],
+        // 0.1.2 (D1): the code-theme list sits in the Appearance panel, with the Theme choices; swept as that panel.
+        ['Appearance panel', '.peekover-appearance__toggle', '.peekover-appearance__panel:not([hidden])'],
       ] as const) {
         container.querySelector<HTMLButtonElement>(toggle)!.click();
         const el = await waitFor(() => container.querySelector<HTMLElement>(panel), name);

@@ -320,8 +320,9 @@ describe('harness sanity — both app-page call sites really render a document (
     const host = await openViaInitialSelect(TABLE_DOC);
     expect(tablesIn(host)).toHaveLength(1);
     // KEEPS: the document arrives with the app page's chrome beside it (C288, C289). RE-SPELLED at 013 task 4.5:
-    // on the app page the chrome is the toolbar's (no reader pills) — its theme control stands for it.
-    expect((host.closest('.peekover-app')?.querySelector('.peekover-toolbar') ?? host.shadowRoot!).querySelector('.peekover-theme-toggle')).not.toBeNull();
+    // on the app page the chrome is the toolbar's (no reader pills) — its theme control stands for it; at 0.1.2 (D1)
+    // that control is the Appearance icon.
+    expect(host.closest('.peekover-app')!.querySelector('.peekover-toolbar .peekover-appearance__toggle')).not.toBeNull();
   });
 
   it('SITE 2 (watch re-render): the poll really replaces the document', async () => {
@@ -329,8 +330,9 @@ describe('harness sanity — both app-page call sites really render a document (
     expect(columnOf(host).textContent).not.toMatch(/the seed render/);
     expect(tablesIn(host)).toHaveLength(1);
     // KEEPS: the document arrives with the app page's chrome beside it (C288, C289). RE-SPELLED at 013 task 4.5:
-    // on the app page the chrome is the toolbar's (no reader pills) — its theme control stands for it.
-    expect((host.closest('.peekover-app')?.querySelector('.peekover-toolbar') ?? host.shadowRoot!).querySelector('.peekover-theme-toggle')).not.toBeNull();
+    // on the app page the chrome is the toolbar's (no reader pills) — its theme control stands for it; at 0.1.2 (D1)
+    // that control is the Appearance icon.
+    expect(host.closest('.peekover-app')!.querySelector('.peekover-toolbar .peekover-appearance__toggle')).not.toBeNull();
   });
 });
 

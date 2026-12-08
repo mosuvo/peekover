@@ -25,8 +25,15 @@
 // Left off as unprovable in general (D-9): encoding, "GFM + math + mermaid", word counts, "last
 // change". `role="status"` (tasks.md 4.7): a polite live region, so assistive tech hears the new
 // file name on a switch and "Network used" once, never more often than the text changes.
+//
+// 0.1.2 UI TEXT (D4; `specs/0.1.2-ui-text/mini.md`, approved 2026-12-08). What is SAID is unchanged; what is
+// PAINTED is quieter. The file name is visually hidden: the toolbar already shows it, and the live region still
+// announces it. "No network calls" is a small struck-through globe, its words visually hidden and shown as a
+// tooltip on hover and keyboard focus (the statement is focusable for that). Once the network is used the icon
+// turns into a plain globe and "Network used" is painted, in `--warn`, beside it. The version stays painted.
 
 import { NETWORK_ATTR } from '../render/remoteMediaUi';
+import { buildIcon, tooltipCss, VISUALLY_HIDDEN_CLASS } from './icons';
 
 export const STATUS_LINE_CLASS = 'peekover-status';
 export const NO_NETWORK_TEXT = 'No network calls';
@@ -56,17 +63,21 @@ export interface StatusLine {
 }
 
 /** The status line's sheet, scoped under the shell class — the 3.1 mock's `.status`. Rationale is here, not in
- *  the literal: CSS inside a template literal ships. The dot is decorative (aria-hidden); it takes `--warn` once
- *  the network has been used, as in the mock. Hidden in print, like the header. */
+ *  the literal: CSS inside a template literal ships. The icon is decorative (aria-hidden); it and the painted
+ *  "Network used" take `--warn` once the network has been used. The bar no longer clips (`overflow:visible`): its
+ *  tooltip rises above it, and the one text that could overflow, the file name, is visually hidden since 0.1.2.
+ *  Hidden in print, like the header. */
 export function statusLineCss(shell: string): string {
   const C = STATUS_LINE_CLASS;
   return `
 .${shell} .${C}{flex:none; height:30px; display:flex; align-items:center; gap:16px; padding:0 16px; border-top:1px solid var(--line);
-  background:var(--paper); font:400 11.5px/1 var(--sans); color:var(--muted); white-space:nowrap; overflow:hidden}
-.${shell} .${C}__file{min-width:0; overflow:hidden; text-overflow:ellipsis}
+  background:var(--paper); font:400 11.5px/1 var(--sans); color:var(--muted); white-space:nowrap; overflow:visible}
 .${shell} .${C}__sp{flex:1}
-.${shell} .${C}__dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--muted); margin-right:6px; vertical-align:1px}
-.${shell} .${C}[data-network="used"] .${C}__dot{background:var(--warn)}
+.${shell} .${C}__net{display:inline-flex; align-items:center; gap:6px; border-radius:4px}
+.${shell} .${C}__net:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.${shell} .${C}__icon{display:block; flex:none}
+.${shell} .${C}[data-network="used"] .${C}__net{color:var(--warn); font-weight:600}
+${tooltipCss(`.${shell} .${C}`, false)}
 @media print{.${shell} .${C}{display:none!important}}
 `;
 }
@@ -78,17 +89,17 @@ export function createStatusLine(doc: Document, { version }: StatusLineOptions =
   element.setAttribute('role', 'status');
 
   const file = doc.createElement('span');
-  file.className = `${C}__file`;
+  file.className = `${C}__file ${VISUALLY_HIDDEN_CLASS}`;
   const spacer = doc.createElement('span');
   spacer.className = `${C}__sp`;
   const net = doc.createElement('span');
   net.className = `${C}__net`;
-  const dot = doc.createElement('span');
-  dot.className = `${C}__dot`;
-  dot.setAttribute('aria-hidden', 'true');
+  net.tabIndex = 0; // the tooltip is reachable by keyboard; the words are read from the live region either way
+  net.dataset.tip = NO_NETWORK_TEXT;
   const netText = doc.createElement('span');
+  netText.className = VISUALLY_HIDDEN_CLASS;
   netText.textContent = NO_NETWORK_TEXT;
-  net.append(dot, netText);
+  net.append(buildIcon(doc, 'networkOff', `${C}__icon`, 15), netText);
   element.append(file, spacer, net);
   if (version) {
     const v = doc.createElement('span');
@@ -103,6 +114,9 @@ export function createStatusLine(doc: Document, { version }: StatusLineOptions =
     used = true;
     element.setAttribute('data-network', 'used');
     netText.textContent = NETWORK_USED_TEXT;
+    netText.classList.remove(VISUALLY_HIDDEN_CLASS); // painted now, beside the plain globe
+    net.firstElementChild?.replaceWith(buildIcon(doc, 'networkUsed', `${C}__icon`, 15));
+    delete net.dataset.tip; // the words are painted: no tooltip to repeat them
   };
 
   // Arm (b): every http(s) request off this page's origin from now on, whoever issued it.

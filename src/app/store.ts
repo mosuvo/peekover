@@ -329,32 +329,34 @@ export async function setCaptureEnabled(enabled: boolean): Promise<void> {
   return put(await db(), STORES.settings, row);
 }
 
-// --- the snapshot notice's dismissal (013 task 4.5, D-8; G-15) --------------------------------
+// --- the old snapshot notice's dismissal mark (013 task 4.5, D-8; G-15; removed in 0.1.2, D5) -----------------
 //
-// The app page's one-time snapshot notice ("Got it") remembers its dismissal in a THIRD row of the
-// settings store, keyed `NOTICES_SETTINGS_ID`, by its own record type — not a `Settings` field: the
-// `Settings` shape rides to the content script through the settings channel, and the notice is never
-// shown there (G-15). Being a row of the settings store, it is cleared by `wipeAll()` (which clears the
-// store whole), so a user who wipes sees the notice again, as a new user would (D-12). `eraseSnapshots()`
-// does not touch it.
+// Releases 0.1.0 and 0.1.1 showed a one-time snapshot notice on the app page and remembered "Got it" in a THIRD row
+// of the settings store, keyed `NOTICES_SETTINGS_ID` — the one thing the Stored data panel did not list. 0.1.2
+// removed the notice (the Stored data panel carries its statement), so nothing writes the row any more, and the
+// app page deletes one an earlier version left (`clearSnapshotNoticeMark`, called once at start). From then on
+// the panel lists everything Peekover holds (PRIVACY.md). `wipeAll()` still clears it with the store.
 
-/** The notices row's key in the settings store. */
+/** The old notices row's key in the settings store. */
 export const NOTICES_SETTINGS_ID = 'notices';
 
 interface NoticesRecord {
   id: typeof NOTICES_SETTINGS_ID;
-  /** The one-time snapshot notice was dismissed ("Got it"). */
   snapshotNoticeDismissed: boolean;
 }
 
-/** Was the snapshot notice dismissed? `false` when no row exists (never dismissed, or wiped). */
-export async function getSnapshotNoticeDismissed(): Promise<boolean> {
-  const row = await get<NoticesRecord>(await db(), STORES.settings, NOTICES_SETTINGS_ID);
-  return row?.snapshotNoticeDismissed === true;
+/** Is the old dismissal mark stored? */
+export async function hasSnapshotNoticeMark(): Promise<boolean> {
+  return (await get<NoticesRecord>(await db(), STORES.settings, NOTICES_SETTINGS_ID)) !== undefined;
 }
 
-/** Remember the snapshot notice's dismissal. Resolves once the write commits. */
-export async function setSnapshotNoticeDismissed(): Promise<void> {
+/** Delete the old dismissal mark, if an earlier version left one. Resolves once the delete commits. */
+export async function clearSnapshotNoticeMark(): Promise<void> {
+  return del(await db(), STORES.settings, NOTICES_SETTINGS_ID);
+}
+
+/** Test-only: write the mark as 0.1.0 / 0.1.1 did, so the cleanup can be seen to remove it. */
+export async function writeOldSnapshotNoticeMarkForTest(): Promise<void> {
   const row: NoticesRecord = { id: NOTICES_SETTINGS_ID, snapshotNoticeDismissed: true };
   return put(await db(), STORES.settings, row);
 }
@@ -364,7 +366,7 @@ export async function setSnapshotNoticeDismissed(): Promise<void> {
 // The background opens the setup guide on "install" only if this mark is not stored, and stores it
 // as it opens the tab, so the guide opens at most once whatever reason the browser reports (a
 // command-line-loaded Chromium reports "install" at every start — 6.2). A FOURTH row of the settings
-// store, by its own record type, like the notices row. Cleared by `wipeAll()` with the store; a wipe
+// store, by its own record type, like the old notices row. Cleared by `wipeAll()` with the store; a wipe
 // opens nothing, it only re-arms the guide for a real future install. The Stored data panel names it.
 
 /** The guide mark's key in the settings store. */
@@ -622,14 +624,14 @@ export function buildStoredLines(input: {
   if (settings) {
     // Re-scoped likewise: settings are on-device (true) — the "no file contents" fragment was part
     // of the now-false store-wide claim, so it is dropped and the line speaks only for settings.
-    lines.push('Theme / display settings — stored on-device.');
+    lines.push('Theme / display settings.'); // 0.1.2 D6: "on this device" is the panel note's, once
   }
   if (snapshots.count > 0) {
     // The honest disclosure of the first stored thing that IS file contents: a bounded number of
     // past text states of watched documents, kept on THIS device only and never uploaded.
     lines.push(
       `${plural(snapshots.count, 'snapshot')} of ${plural(snapshots.docs, 'watched document')} — ` +
-        `${humanBytes(snapshots.bytes)} of document text kept on this device only, never uploaded.`,
+        `${humanBytes(snapshots.bytes)} of document text.`,
     );
   }
   if (captureFlag !== null) {
@@ -638,8 +640,8 @@ export function buildStoredLines(input: {
     // so the trust surface never implies capture is on when the user turned it off (or vice versa).
     lines.push(
       captureFlag
-        ? 'Snapshot capture is turned on — a stored preference on this device.'
-        : 'Snapshot capture is turned off — a stored preference; no new snapshots are being kept.',
+        ? 'Snapshot capture is turned on.'
+        : 'Snapshot capture is turned off; no new snapshots are being kept.',
     );
   }
   if (diagrams.count > 0) {
@@ -656,12 +658,8 @@ export function buildStoredLines(input: {
     lines.push('The setup guide was shown — remembered so it opens only once.');
   }
   if (sidebarHidden !== null) {
-    // 0.1.2 B4 — wording approved by the human (D5, 2026-11-16).
-    lines.push(
-      sidebarHidden
-        ? 'The file sidebar is hidden — a stored preference on this device.'
-        : 'The file sidebar is shown — a stored preference on this device.',
-    );
+    // 0.1.2 B4 — wording approved by the human (D5, 2026-11-16); its ending dropped at 0.1.2 D6 (2026-12-08).
+    lines.push(sidebarHidden ? 'The file sidebar is hidden.' : 'The file sidebar is shown.');
   }
   if (total === 0) {
     // Kept verbatim (folders/recents/pins) to stay identical to the shell's designed
