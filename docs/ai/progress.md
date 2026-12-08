@@ -1,7 +1,7 @@
 # Progress — Peekover
 *The file every session reads first. Keep the "Now" section honest.*
 
-*Updated: 2026-12-08 (DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
+*Updated: 2026-12-08 (0.1.2 tag withdrawn; UI text design proposed. DOMPurify 3.5.1; CI and Supply chain green; hand check passed; CHANGELOG dated; 0.1.3 queue.) Earlier: 2026-11-18 (Watch across save styles: tests, one observer fix, committed.) Earlier: 2026-11-16 (0.1.1 approved in both stores; screenshot retakes postponed until after 0.1.2; 0.1.2 Phase A started.) Earlier: 2026-11-15 (AMO approved 0.1.0, tentatively; GO-LIVE 8.1, 8.2 and 8.4 Firefox parts; 8.3 Firefox PASSED; AMO 0.1.1 submitted, Awaiting Review.) Earlier: 2026-11-14 (v0.1.1 RELEASED - Release run 43596256620, all four jobs green; the Chrome Web Store job submitted 0.1.1, PENDING_REVIEW, the first sign-in under the repository-ID WIF condition; issues #6 and #7 closed. Next: Chrome approval, then the Chrome screenshots; AMO 0.1.1 after AMO approves 0.1.0; then 0.1.2.) Earlier: 2026-11-11 (M13 CLOSED - 67 / 67 tasks; 9.5 close figures at HEAD: .output 6,660,128 / 6,660,114 B, content script 350,235 B; the 9.3 pick made by the reviewer under the human's delegation; M13's narrative moved to progress-archive.md. Next: docs/store/GO-LIVE.md. Earlier bylines: progress-archive.md, M13.)*
 
 > **Closed-milestone narrative lives in [`progress-archive.md`](progress-archive.md).** This file is the
 > working set: what is true today, what is next, what is carried, and the current numbers. If you want the
@@ -14,8 +14,8 @@
 **0.1.2 RE-OPENED, 2026-12-08: THE TAG WAS WITHDRAWN; UI TEXT REDUCTION, DESIGN ROUND (`decisions.md`, "v0.1.2 tag
 WITHDRAWN").** The human withdrew `v0.1.2` (on `aa9bed1`) before anything was published: Release run 47974607693
 cancelled at the Chrome upload approval; draft release and tag deleted. UI changes join 0.1.2 so it ships as one
-release; the CHANGELOG heading is "Unreleased" again. **In progress:** the UI text reduction design round (inventory,
-proposals, inline-SVG icons, prototype screenshots); **no product commit until the human approves the design.** Then:
+release; the CHANGELOG heading is "Unreleased" again. **Design PROPOSED, awaiting the human's approval** (`decisions.md`,
+"0.1.2 UI TEXT REDUCTION"; review page "Peekover 0.1.2 UI text", decisions D1–D7); **no product commit until then.** Then:
 build, full Verify, the hand check, CI, GO-LIVE 5.0, and the AMO texts re-read before re-tagging.
 
 **0.1.2: DOMPURIFY 3.5.1, 2026-12-08 (`decisions.md`, "0.1.2: `dompurify` 3.4.17 → 3.5.1" and "CI AND SUPPLY CHAIN

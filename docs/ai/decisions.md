@@ -1,6 +1,31 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · 0.1.2 UI TEXT REDUCTION: THE DESIGN PROPOSED, AWAITING THE HUMAN'S APPROVAL (no product change).**
+  - **What was done:** an inventory of every visible label and notice on the app page, the tab reader, the toolbar, the
+    footer and the setup guide; a proposal per item; six inline-SVG icons drawn for Peekover (Appearance, Stored data,
+    Export, Setup guide, no network, network used; 24 px grid, 1.75 stroke, `currentColor`); and a prototype, a
+    script laid over the built 0.1.2 app page (Chromium), photographed before and after in light and dark at 1440, 1190
+    and 414 px, with the Appearance menu open, a tooltip, keyboard focus and the privacy icon in both states (the
+    network-used state reached by the real Load click). The review page is a private claude.ai artifact, "Peekover
+    0.1.2 UI text"; the screenshots are kept outside the repo.
+  - **Proposed:** D1 Theme + Code theme as one Appearance icon menu; D2 Stored data, Export, Setup guide as icons with
+    tooltips and accessible names, replacing the narrow "⋯" menu; D3 "Watch this file" → "Watch"; D4 a quiet
+    footer icon for "No network calls" ("Network used" keeps its words and warning colour), the file name leaving the
+    footer (kept as screen-reader text); D5 the one-time snapshot banner removed (the Stored data panel keeps the
+    statement; its dismissal mark no longer written, an old one deleted); D6 one "stays on this device" statement in
+    the Stored data panel instead of repeated endings; D7 sidebar pins, "granted:", table, code and Export glyphs
+    listed for 0.1.3, not prototyped. Store listings, site, README and PRIVACY keep their privacy wording.
+  - **Measured on the prototype:** toolbar at 1190 px 65 → 32 px (one row); visible toolbar words at 1440 px 19 → 7;
+    icon contrast `--muted` on paper 6.0:1 light, 7.4:1 dark; focus ring 17.2 / 15.5:1; "Network used" `--warn`
+    3.5 / 8.6:1. Icon markup 880 B; production estimate −0.5 to +1.5 KB on the app chunk (removed ⋯ menu, banner and
+    cycle labels offset the icons and the menu), measured at build.
+  - **Would become false (to fix in the same change):** PRIVACY.md:33 and :37 (ledger 362, 363) if D5; repro-kit
+    README:17 (675, 729) if D2; repro-kit README:51 (690) if D3. A CHANGELOG "Changed" line, with rows, drafted for
+    approval. Tests pinning today's text are listed on the review page.
+  - **Revisit when:** the human approves, amends or rejects the design; then build, full Verify both engines, the hand
+    check, CI and GO-LIVE 5.0 before the re-tag.
+
 - **2026-12-08 · HUMAN RULING: the v0.1.2 tag WITHDRAWN before publication; UI text reduction joins 0.1.2; "website to
   markdown" recorded as LATER.**
   - **Withdrawn:** `v0.1.2` was pushed on `aa9bed1`; Release run 47974607693 built (`REPRODUCIBLE`), attested and made
