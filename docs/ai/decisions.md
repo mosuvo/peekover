@@ -1,6 +1,28 @@
 # Decisions — Peekover
 *Append-only. Newest first. Format: date · decision · why · revisit-when.*
 
+- **2026-12-08 · HUMAN RULING: the v0.1.2 tag WITHDRAWN before publication; UI text reduction joins 0.1.2; "website to
+  markdown" recorded as LATER.**
+  - **Withdrawn:** `v0.1.2` was pushed on `aa9bed1`; Release run 47974607693 built (`REPRODUCIBLE`), attested and made
+    the draft, then the human cancelled it while the Chrome Web Store upload still waited for approval, and deleted the
+    draft release and the tag (checked with `gh` and `git ls-remote`: no tag, no 0.1.2 release). Nothing reached a store
+    or a public release. **Why:** UI changes go into 0.1.2 so it ships as one release. CHANGELOG heading back to
+    `## 0.1.2 - Unreleased`. GO-LIVE, Later releases, has the note.
+  - **The leftover attestations:** the run attested the three zips (chrome `e6ff3a43…`, firefox `cebb3438…`, sources
+    `d8185ece…`; `gh api repos/mosuvo/peekover/attestations/sha256:<digest>` returns them). **Mentioned here and in
+    GO-LIVE only**, nowhere public: an attestation is found by a file's digest, these files were never published, and
+    the re-cut 0.1.2 gets new hashes with attestations of its own. The public claims (README, SECURITY.md,
+    THREAT-MODEL.md, the site: every release file carries an attestation) stay true.
+  - **The 2026-12-08 records above still stand** (DOMPurify 3.5.1, CI and Supply chain green on `047372c`, the hand
+    check): they describe that build. The re-cut needs a new hand check, CI, GO-LIVE 5.0 and the AMO texts re-read
+    against the new UI.
+  - **LATER, not built:** "Convert a website to markdown" (a user on X, 2026-12-08, citing
+    github.com/Ademking/MD-This-Page; no code taken). Needs page access (at least `activeTab`), which ends the "asks for
+    no permissions" promise (stores, site, README, PRIVACY). `docs/product/spec.md` §13 "Later — recorded, not
+    planned"; `progress.md`. **Revisit-when:** users ask for it repeatedly.
+  - **0.1.2 UI text reduction** (the same user's feedback; the human agrees): design round first, no product commit
+    until the human approves (`progress.md`, Now).
+
 - **2026-12-08 · 0.1.2: CI AND SUPPLY CHAIN GREEN on `047372c`; HAND CHECK OF THE DOMPURIFY 3.5.1 BUILD PASSED (the
   human); the CHANGELOG dated.**
   - **CI** run 47972354359 (`verify`, `reproducible`: success) and **Supply chain** run 47972354522 (Dependency audit,

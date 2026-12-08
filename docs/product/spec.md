@@ -362,6 +362,14 @@ Suggested internal build order (sequencing only — it all ships as the journey 
 
 Accounts/login · cloud storage/sync backend · real-time multiplayer editing · hosted AI (we pay) · mobile/desktop apps · WYSIWYG-only mode · paid tiers · ads/sponsorships/affiliates (permanently).
 
+### Later — recorded, not planned
+
+- **Convert a website to markdown** (a user's suggestion on X, 2026-12-08, citing github.com/Ademking/MD-This-Page as
+  an example; no code is taken from it). **The tradeoff:** reading the open page needs page access, at least
+  `activeTab`, which ends the "asks for no permissions" promise made on the store listings, the site, README and the
+  privacy page (`docs/store/claims.md`, the "no permissions" rows; `tests/manifest.test.ts`). It overlaps the
+  "web clipper" named in §11 Phase 1, item 5. **Revisit only if users ask for it repeatedly.**
+
 ---
 
 ## Appendix: Competitor Feature Parity Checklist

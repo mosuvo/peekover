@@ -11,12 +11,19 @@
 
 ## Now (start here)
 
+**0.1.2 RE-OPENED, 2026-12-08: THE TAG WAS WITHDRAWN; UI TEXT REDUCTION, DESIGN ROUND (`decisions.md`, "v0.1.2 tag
+WITHDRAWN").** The human withdrew `v0.1.2` (on `aa9bed1`) before anything was published: Release run 47974607693
+cancelled at the Chrome upload approval; draft release and tag deleted. UI changes join 0.1.2 so it ships as one
+release; the CHANGELOG heading is "Unreleased" again. **In progress:** the UI text reduction design round (inventory,
+proposals, inline-SVG icons, prototype screenshots); **no product commit until the human approves the design.** Then:
+build, full Verify, the hand check, CI, GO-LIVE 5.0, and the AMO texts re-read before re-tagging.
+
 **0.1.2: DOMPURIFY 3.5.1, 2026-12-08 (`decisions.md`, "0.1.2: `dompurify` 3.4.17 → 3.5.1" and "CI AND SUPPLY CHAIN
 GREEN").** Two published DOMPurify advisories turned Supply chain red; neither reached Peekover (no `SAFE_FOR_TEMPLATES`,
 no template engine). `dompurify` 3.5.1 (`bd32478`), the CHANGELOG Security line and its ledger rows 736–737
 (`0a18d49`), the AMO version and reviewer notes amended and approved (`047372c`). **CI and Supply chain green on
 `047372c`; the human's hand check of that build PASSED 2026-12-08.** GO-LIVE 5.0 re-run on it: 12 / 12. CHANGELOG
-dated `## 0.1.2 - 2026-12-08`. The repro kit walked in Chromium and Firefox, steps 1–11 pass (`ca26e91`). **Waiting on
+dated `## 0.1.2 - 2026-12-08` (reverted to "Unreleased" when the tag was withdrawn, above). The repro kit walked in Chromium and Firefox, steps 1–11 pass (`ca26e91`). **Waiting on
 the human:** push, the tag and the release; after both stores serve 0.1.2, GO-LIVE 8.6.
 
 **0.1.2 B4: THE COLLAPSIBLE SIDEBAR, 2026-11-18 (`decisions.md`, "0.1.2 B4").** Committed on `main`, not pushed.
@@ -127,6 +134,12 @@ sources zip 6,637,123 B · lint 0 · unit 1,779 · browser 2,819 passed / 83 ski
   Shiki 4.6.0, Temml 0.14.0, @mdit/plugin-tex 1.3.0, @codemirror/language 6.13.1, @codemirror/lang-markdown 6.5.3,
   dompurify 3.5.1, the last already on `main`). Each shipped bump re-checks its version-keyed licence rows
   (`scripts/licenceSources.ts`), the goldens, the size guard and addons-linter.
+
+### Later (recorded, not planned)
+
+- **Convert a website to markdown** (a user on X, 2026-12-08, citing github.com/Ademking/MD-This-Page; no code taken).
+  Tradeoff: needs page access (at least `activeTab`), ending the "asks for no permissions" promise on the stores, the
+  site, README and the privacy page. `docs/product/spec.md` §13. **Revisit only if users ask for it repeatedly.**
 
 ### Post-launch ideas
 *The release freeze's inbox: anything new between now and the `v0.1.0` tag, one line each, with its source and date.

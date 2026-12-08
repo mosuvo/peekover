@@ -608,6 +608,17 @@ retired.*
 
 *From 0.1.1 on: one note per release, with the same evidence as 5.1–5.5 and 10.2.*
 
+- **0.1.2 tag WITHDRAWN · 2026-12-08 · the human, before anything was published.** `v0.1.2` was pushed on `aa9bed1`;
+  Release run 47974607693 built (`REPRODUCIBLE`), attested and drafted, then was cancelled while **Upload to the Chrome
+  Web Store and submit for review** still waited for approval (10.2), so nothing reached a store. The draft release and
+  the tag were deleted (checked: no `v0.1.2` tag local or on `origin`, no 0.1.2 release). **Why:** UI changes join
+  0.1.2 so it ships as one release. The run's attestations stay on GitHub, for the files it built:
+  `e6ff3a43…c6c4e3` chrome, `cebb3438…92b57b` firefox, `d8185ece…c6debd` sources (full SHA-256 in the run log). They
+  name bytes that were never published, and the re-cut 0.1.2 will have new hashes and attestations of its own, so
+  nothing public needs a note: README, SECURITY.md, THREAT-MODEL.md and the site say each release file carries an
+  attestation, which stays true. When re-tagging: 5.0 again on the new commit, then 5.1 on it; the AMO 0.1.2 note
+  below names `peekover-0.1.2-*` files from the new release only. The CHANGELOG heading is back to "Unreleased".
+
 - **0.1.2 to AMO (7.2 for a new version) · texts approved by the human 2026-11-18; the reviewer notes' "What changed" and "Validator warnings" paragraphs amended 2026-12-08 for the DOMPurify 3.5.1 update and approved by the human the same day, and the CHANGELOG Security line added to the version notes (human, 2026-12-08); not yet submitted:** upload `peekover-0.1.2-firefox.zip` and, when asked for source code, `peekover-0.1.2-sources.zip`, both from the v0.1.2 release (check them with `sha256sum --check --ignore-missing SHA256SUMS`). Before pasting, replace the two hash placeholders with the lines from that release's `SHA256SUMS`. Then compare the upload's validation report with the warning counts below (a local addons-linter 10.15.0 run on the locally built `peekover-0.1.2-firefox.zip`, 2026-11-18: 0 errors, 0 notices, 17 warnings: 4 eval, 13 innerHTML, in the same files as 0.1.1; re-run 2026-12-08 on the package rebuilt with DOMPurify 3.5.1: the same 0 / 0 / 17, at the same files and lines, only the chunks' hashed names differ). The version notes keep the Firefox lines only: the watch fix (CHANGELOG, Fixed) is Chromium-only and is left out.
   - **Version notes (public):**
     ```
