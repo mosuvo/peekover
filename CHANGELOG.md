@@ -19,6 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - On the app page in Chromium-based browsers, watching no longer stops when a file is deleted and written again a moment later, as some editors and tools do when saving.
 
+### Security
+
+- Updated DOMPurify, the library that cleans every rendered page, to 3.5.1 for two published advisories. They affect an option Peekover doesn't use, so earlier versions were not at risk.
+
 ## 0.1.1 - 2026-11-14
 
 ### Changed
